@@ -1,8 +1,9 @@
 ---
 import { site } from '@/data/site';
 import { nav } from '@/data/nav';
+import { Image } from 'astro:assets';
+import logo from '@/assets/brand/logo.png';
 import Icon from './Icon.astro';
-import BreathLine from './BreathLine.astro';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isHome = path === '/';
@@ -11,10 +12,10 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
 ---
 <header class="site-header" data-header>
   <div class="site-header__bg" aria-hidden="true"></div>
+  <div class="site-header__line" aria-hidden="true"></div>
   <div class="site-header__bar container-x">
     <a href="/" class="logo" aria-label={`${site.brand}, home`}>
-      <BreathLine variant="mark" class="logo__mark" />
-      <span class="logo__word">Ur<span>Lung</span>Doctor</span>
+      <Image src={logo} alt="" width={248} densities={[1, 2]} format="webp" quality={90} loading="eager" class="logo__img" />
     </a>
 
     <nav aria-label="Main" class="hidden lg:block">
@@ -45,7 +46,7 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
 
 <div id="site-menu" popover class="menu-sheet on-surface" aria-label="Menu">
   <div class="container-x flex h-[var(--header-h)] items-center justify-between">
-    <span class="logo__word">Ur<span>Lung</span>Doctor</span>
+    <Image src={logo} alt={site.brand} width={180} densities={[1, 2]} format="webp" quality={90} loading="lazy" class="logo__img" />
     <button type="button" class="menu-btn" popovertarget="site-menu" popovertargetaction="hide" aria-label="Close menu">
       <Icon name="x" size={22} />
     </button>
@@ -78,10 +79,17 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
     background: rgb(247 244 238 / 0.88);
     backdrop-filter: blur(14px) saturate(1.1);
     -webkit-backdrop-filter: blur(14px) saturate(1.1);
-    border-bottom: 1px solid var(--color-line);
     opacity: 0;
     transform-origin: top;
     transition: opacity var(--dur-med) var(--ease-out-expo), transform var(--dur-med) var(--ease-out-expo);
+  }
+  /* Hairline under the header: always visible, follows the compacted edge */
+  .site-header__line {
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--color-line-strong);
+    transition: transform var(--dur-med) var(--ease-out-expo);
   }
   .site-header__bar {
     position: relative;
@@ -105,14 +113,24 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
       animation-timeline: scroll(root);
       animation-range: 0 80px;
     }
+    .site-header__line {
+      animation: header-line linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 80px;
+    }
   }
-  :global(.is-compact) .site-header__bg { opacity: 1; transform: scaleY(0.84); }
-  :global(.is-compact) .site-header__bar { transform: translateY(-6px); }
-  @keyframes header-bg { to { opacity: 1; transform: scaleY(0.84); } }
-  @keyframes header-bar { to { transform: translateY(-6px); } }
+  /* Line offset = header height × (1 − bg scale): 88 × 0.1 desktop, 72 × 0.06 mobile */
+  :global(.is-compact) .site-header__bg { opacity: 1; transform: scaleY(0.9); }
+  :global(.is-compact) .site-header__bar { transform: translateY(-4px); }
+  :global(.is-compact) .site-header__line { transform: translateY(-8.8px); }
+  @keyframes header-bg { to { opacity: 1; transform: scaleY(0.9); } }
+  @keyframes header-bar { to { transform: translateY(-4px); } }
+  @keyframes header-line { to { transform: translateY(-8.8px); } }
   @media (max-width: 47.99rem) {
-    @keyframes header-bg { to { opacity: 1; transform: scaleY(0.9); } }
-    @keyframes header-bar { to { transform: translateY(-3px); } }
+    @keyframes header-bg { to { opacity: 1; transform: scaleY(0.94); } }
+    @keyframes header-bar { to { transform: translateY(-2px); } }
+    @keyframes header-line { to { transform: translateY(-4.3px); } }
+    :global(.is-compact) .site-header__line { transform: translateY(-4.3px); }
   }
 
   .logo {
@@ -122,14 +140,11 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
     text-decoration: none;
     color: var(--color-primary);
   }
-  .logo :global(.logo__mark) { width: 30px; height: 23px; opacity: 0.9; stroke-width: 1.5; }
-  .logo__word {
-    font-family: var(--font-serif);
-    font-size: 1.375rem;
-    letter-spacing: -0.02em;
-    color: var(--color-primary);
+  /* Logo artwork is 1200×350 (≈3.43:1) */
+  :global(.logo__img) { display: block; width: auto; height: 52px; }
+  @media (min-width: 48rem) {
+    .logo :global(.logo__img) { height: 72px; }
   }
-  .logo__word span { font-weight: 500; }
 
   .nav-link {
     display: inline-block;

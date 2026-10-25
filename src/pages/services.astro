@@ -1,0 +1,97 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Pending from '@/components/Pending.astro';
+import Icon from '@/components/Icon.astro';
+import { site } from '@/data/site';
+import { REVIEW_MODE } from '@/lib/env';
+import { visibleDiagnostics } from '@/lib/diagnostics';
+import { getConditions } from '@/lib/content';
+import { breadcrumbSchema, physicianSchema } from '@/lib/schema';
+
+const diagnostics = visibleDiagnostics();
+const conditions = await getConditions();
+const { clinic } = site;
+---
+<Base
+  title="Pulmonology services: consultations and lung tests"
+  description="Pulmonology consultations, spirometry and lung function tests, and chest X-ray review with Dr. Y. Murali at Srikara Hospital, Madeenaguda, Hyderabad. Book online."
+  schema={[breadcrumbSchema([{ name: 'Services', path: '/services' }]), physicianSchema()]}
+>
+  <PageHeader
+    title="Services"
+    eyebrow="Diagnostics and procedures"
+    intro="Specialist consultations for lung and breathing problems, supported by tests chosen to answer a clear question."
+    crumbs={[{ name: 'Services', path: '/services' }]}
+  />
+
+  <section class="container-x grid-12 gap-y-10 py-16 md:py-24" aria-labelledby="consult-title">
+    <div class="col-span-12 md:col-span-4">
+      <h2 id="consult-title" class="text-3xl text-primary-strong">Consultation</h2>
+    </div>
+    <div class="col-span-12 md:col-span-8 space-y-5 text-lg">
+      <p>
+        Every visit starts with a careful history and examination. You can come with a new symptom, an existing diagnosis that is not well
+        controlled, abnormal test results, or a referral from another doctor.
+      </p>
+      <p class="text-ink-muted">Common reasons to book:</p>
+      <ul class="flex flex-wrap gap-2">
+        {conditions.map(({ entry, published }) =>
+          published ? <li><a href={`/conditions/${entry.id}`} class="btn btn-ghost">{entry.data.name}</a></li> : <li class="btn btn-ghost pointer-events-none">{entry.data.name}</li>,
+        )}
+      </ul>
+      <Pending value={clinic.fee} label="TODO_FEE">
+        <p class="border-t border-line pt-5 text-base">Consultation fee: <strong class="font-semibold">{clinic.fee}</strong>. Test charges are shared before any test is done.</p>
+      </Pending>
+    </div>
+  </section>
+
+  <section class="bg-section" aria-labelledby="tests-title">
+    <div class="container-x grid-12 gap-y-10 py-16 md:py-24">
+      <div class="col-span-12 md:col-span-4">
+        <h2 id="tests-title" class="text-3xl text-primary-strong md:sticky md:top-[calc(var(--header-h)+2rem)]">Tests and procedures</h2>
+      </div>
+      <ul class="col-span-12 md:col-span-8">
+        {diagnostics.map((d, i) => (
+          <li id={d.id} class="service reveal" style={`--i:${i % 3}`}>
+            <span class="section-index">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3 class="text-2xl text-primary-strong">
+                {d.name}
+                {!d.confirmed && REVIEW_MODE && <span class="pending-chip ml-2">Unconfirmed · hidden in production</span>}
+              </h3>
+              <p class="mt-2 text-ink-muted">{d.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="container-x grid-12 gap-y-8 py-16 md:py-24" aria-labelledby="bring-title">
+    <div class="col-span-12 md:col-span-4">
+      <h2 id="bring-title" class="text-3xl text-primary-strong">What to bring</h2>
+    </div>
+    <ul class="col-span-12 md:col-span-8 grid gap-4 sm:grid-cols-2">
+      {[
+        'Previous prescriptions and a list of current medicines, including inhalers',
+        'Chest X-rays and CT scans, with their reports',
+        'Recent blood tests and breathing test results',
+        'Discharge summaries from any hospital stays',
+      ].map((item) => (
+        <li class="flex gap-3 border-t border-line pt-4">
+          <Icon name="check" size={20} class="mt-0.5 flex-none text-primary" />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .service { display: grid; grid-template-columns: 3rem 1fr; padding: 1.75rem 0; border-top: 1px solid var(--color-line-strong); scroll-margin-top: calc(var(--header-h) + 2rem); }
+  .service:last-child { border-bottom: 1px solid var(--color-line-strong); }
+</style>

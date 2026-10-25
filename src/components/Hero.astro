@@ -5,7 +5,6 @@ import { REVIEW_MODE } from '@/lib/env';
 import { has } from '@/lib/pending';
 import Icon from './Icon.astro';
 import Photo from './Photo.astro';
-import BreathLine from './BreathLine.astro';
 import DraftNote from './DraftNote.astro';
 
 const { hero, doctor, clinic, photos } = site;
@@ -49,7 +48,6 @@ const trust = [...doctor.qualifications.map((q) => q.degree), clinic.hospital];
 
     <div class="col-span-12 lg:col-span-5">
       <div class="portrait">
-        <span class="portrait__outline" aria-hidden="true"></span>
         <Photo
           file={photos.portrait.file}
           alt={photos.portrait.alt}
@@ -60,7 +58,6 @@ const trust = [...doctor.qualifications.map((q) => q.degree), clinic.hospital];
           class="portrait__photo"
           imgClass="portrait__img"
         />
-        <BreathLine variant="hero" class="portrait__breath" />
       </div>
     </div>
   </div>
@@ -108,12 +105,10 @@ const trust = [...doctor.qualifications.map((q) => q.degree), clinic.hospital];
       animation-delay: calc(var(--d) * 90ms + 200ms);
     }
     .portrait :global(.portrait__photo) { animation: settle 1300ms var(--ease-out-expo) both; }
-    .portrait__outline { animation: fade 1400ms 300ms var(--ease-out-expo) both; }
   }
   @keyframes rise { from { transform: translateY(100%); } }
   @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } }
   @keyframes settle { from { opacity: 0.35; transform: scale(1.02); } }
-  @keyframes fade { from { opacity: 0; } }
 
   .trust-line {
     display: flex;
@@ -136,38 +131,23 @@ const trust = [...doctor.qualifications.map((q) => q.degree), clinic.hospital];
     background: var(--color-accent);
   }
 
-  /* Portrait in an organic, soft-edged shape */
+  /* Portrait: clean rounded frame with a soft shadow */
   .portrait {
     position: relative;
-    width: min(82vw, 440px);
+    width: min(86vw, 440px);
     margin-inline: auto;
     aspect-ratio: 4 / 5;
   }
   @media (min-width: 64rem) {
     .portrait { margin-inline: auto 0; }
-    .portrait :global(.portrait__breath) { width: 62%; left: -22%; bottom: 4%; }
   }
   .portrait :global(.portrait__photo) {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    border-radius: 46% 54% 44% 56% / 38% 40% 60% 62%;
+    border-radius: var(--radius-xl);
     background: var(--color-section);
+    box-shadow: 0 24px 60px -24px rgb(10 44 45 / 0.35);
   }
   .portrait :global(.portrait__img) { width: 100%; height: 100%; object-fit: cover; }
-  .portrait__outline {
-    position: absolute;
-    inset: -14px -14px 14px 14px;
-    border: 1px solid var(--color-accent);
-    border-radius: 52% 48% 56% 44% / 42% 46% 54% 58%;
-    opacity: 0.7;
-  }
-  .portrait :global(.portrait__breath) {
-    position: absolute;
-    width: 52%;
-    left: -4%;
-    bottom: 2%;
-    color: var(--color-primary);
-    z-index: 1;
-  }
 </style>

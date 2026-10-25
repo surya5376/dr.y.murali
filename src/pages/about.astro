@@ -1,0 +1,146 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Photo from '@/components/Photo.astro';
+import Pending from '@/components/Pending.astro';
+import DraftNote from '@/components/DraftNote.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { site } from '@/data/site';
+import { has } from '@/lib/pending';
+import { REVIEW_MODE } from '@/lib/env';
+import { addressLines } from '@/lib/contact';
+import { breadcrumbSchema, physicianSchema, clinicSchema } from '@/lib/schema';
+
+const { doctor, clinic, photos, visitSteps } = site;
+const bio = doctor.bio.filter(has);
+---
+<Base
+  title={`About ${doctor.displayName}, Pulmonologist`}
+  description={`About ${doctor.displayName}, pulmonologist at ${clinic.hospital}, Madeenaguda, Hyderabad: qualifications, approach to care and how consultations work. Book online.`}
+  schema={[breadcrumbSchema([{ name: 'About', path: '/about' }]), physicianSchema(), clinicSchema()]}
+>
+  <PageHeader
+    title={doctor.displayName}
+    eyebrow="About the doctor"
+    intro={`${doctor.role} · ${doctor.specialtyLine}. ${doctor.department}, ${clinic.hospital}, ${clinic.address.locality}, Hyderabad.`}
+    crumbs={[{ name: 'About', path: '/about' }]}
+  />
+
+  <section class="container-x grid-12 gap-y-12 py-16 md:py-24" aria-labelledby="profile-title">
+    <div class="col-span-12 md:col-span-5 lg:col-span-4">
+      <div class="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+        <Photo
+          file={photos.portrait.file}
+          alt={photos.portrait.alt}
+          pending={photos.portrait.pending}
+          widths={[320, 480, 720]}
+          sizes="(min-width: 1024px) 380px, (min-width: 768px) 40vw, 90vw"
+          priority
+          class="about-portrait"
+          imgClass="h-full w-full object-cover"
+        />
+      </div>
+    </div>
+
+    <div class="col-span-12 md:col-span-7 lg:col-span-7 lg:col-start-6">
+      <h2 id="profile-title" class="text-3xl text-primary-strong">Profile</h2>
+      <div class="mt-6 space-y-5 text-lg">
+        {bio.length > 0 ? bio.map((p) => <p>{p}</p>) : REVIEW_MODE ? <p><span class="pending-chip">Pending · TODO_DOCTOR_BIO (write with the doctor)</span></p> : (
+          <p>
+            {doctor.displayName} is a {doctor.role.toLowerCase()} consulting at {clinic.hospital}, {clinic.address.locality}, Hyderabad,
+            caring for people with breathing and lung conditions.
+          </p>
+        )}
+      </div>
+
+      <h2 class="mt-16 text-3xl text-primary-strong">Qualifications</h2>
+      <table class="quals mt-6 w-full text-left">
+        <caption class="sr-only">Qualifications</caption>
+        <thead class="sr-only"><tr><th scope="col">Degree</th><th scope="col">Institution</th><th scope="col">Year</th></tr></thead>
+        <tbody>
+          {doctor.qualifications.map((q) => (
+            <tr>
+              <th scope="row" class="font-semibold text-primary-strong">{q.degree}</th>
+              <td class="text-ink-muted"><Pending value={q.institution}>{q.institution}</Pending></td>
+              <td class="text-ink-muted tabular-nums"><Pending value={q.year}>{q.year}</Pending></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Pending value={doctor.additionalTraining} label="additionalTraining">
+        <ul class="mt-6 list-disc space-y-1 pl-5 text-ink-muted">{doctor.additionalTraining.map((t) => <li>{t}</li>)}</ul>
+      </Pending>
+
+      <dl class="facts mt-10">
+        <div>
+          <dt>Registration</dt>
+          <dd>
+            <Pending value={doctor.registration.number}>{doctor.registration.number}</Pending>{' '}
+            <Pending value={doctor.registration.council}>, {doctor.registration.council}</Pending>
+          </dd>
+        </div>
+        <div><dt>Hospital</dt><dd>{clinic.hospital}, {clinic.address.locality}</dd></div>
+        <div><dt>Department</dt><dd>{doctor.department}</dd></div>
+        <div><dt>Location</dt><dd>{addressLines().slice(1).join(', ')}</dd></div>
+        {(has(doctor.languages) || REVIEW_MODE) && (
+          <div><dt>Languages</dt><dd><Pending value={doctor.languages} label="languages">{doctor.languages.join(', ')}</Pending></dd></div>
+        )}
+        {(doctor.yearsOfPractice || REVIEW_MODE) && (
+          <div><dt>In practice</dt><dd><Pending value={doctor.yearsOfPractice} label="yearsOfPractice">{doctor.yearsOfPractice}+ years</Pending></dd></div>
+        )}
+      </dl>
+
+      {(has(doctor.experience) || REVIEW_MODE) && (
+        <Fragment>
+          <h2 class="mt-16 text-3xl text-primary-strong">Experience</h2>
+          <Pending value={doctor.experience} label="experience">
+            <ul class="mt-6">
+              {doctor.experience.map((e) => (
+                <li class="flex flex-wrap justify-between gap-x-6 border-t border-line py-4">
+                  <span><strong class="font-semibold">{e.role}</strong>, {e.place}</span>
+                  {e.years && <span class="text-ink-muted tabular-nums">{e.years}</span>}
+                </li>
+              ))}
+            </ul>
+          </Pending>
+        </Fragment>
+      )}
+
+      <h2 class="mt-16 text-3xl text-primary-strong">Approach{doctor.philosophy.draft && <DraftNote />}</h2>
+      <ol class="mt-6">
+        {doctor.philosophy.lines.map((line, i) => (
+          <li class="approach reveal" style={`--i:${i}`}>
+            <span class="section-index">{String(i + 1).padStart(2, '0')}</span>
+            <p class="font-serif text-2xl text-primary-strong">{line}</p>
+          </li>
+        ))}
+      </ol>
+
+      <h2 class="mt-16 text-3xl text-primary-strong">How a visit works{visitSteps.draft && <DraftNote />}</h2>
+      <ol class="mt-6 grid gap-6 sm:grid-cols-2">
+        {visitSteps.steps.map((s, i) => (
+          <li class="reveal" style={`--i:${i}`}>
+            <span class="font-serif text-2xl text-accent">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="mt-1 text-xl font-semibold font-sans text-primary-strong">{s.title}</h3>
+            <p class="mt-1 text-ink-muted">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  :global(.about-portrait) { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 200px 200px var(--radius-lg) var(--radius-lg); background: var(--color-section); }
+  .quals tr { border-top: 1px solid var(--color-line); }
+  .quals tr:last-child { border-bottom: 1px solid var(--color-line); }
+  .quals th, .quals td { padding: 1rem 1rem 1rem 0; vertical-align: baseline; }
+  .facts { display: grid; gap: 0; }
+  .facts > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 0.9rem 0; border-top: 1px solid var(--color-line); }
+  .facts > div:last-child { border-bottom: 1px solid var(--color-line); }
+  .facts dt { font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .approach { display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline; padding: 1.25rem 0; border-top: 1px solid var(--color-line); }
+  .approach:last-child { border-bottom: 1px solid var(--color-line); }
+</style>

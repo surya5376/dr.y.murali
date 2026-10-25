@@ -1,0 +1,43 @@
+---
+/** Compact booking call-to-action used at the end of inner pages. */
+import { phoneHref, whatsappHref, bookHref } from '@/lib/contact';
+import Icon from './Icon.astro';
+import BreathLine from './BreathLine.astro';
+
+interface Props { title?: string; body?: string }
+const {
+  title = 'Talk to a pulmonologist',
+  body = 'Book a consultation at Srikara Hospital, Madeenaguda. The clinic will contact you to confirm a time.',
+} = Astro.props;
+---
+<section class="cta on-primary" aria-labelledby="cta-title">
+  <BreathLine variant="mark" class="cta__motif" />
+  <div class="container-x relative py-16 md:py-24">
+    <div class="grid-12 items-end gap-y-8">
+      <div class="col-span-12 lg:col-span-7">
+        <h2 id="cta-title" class="text-4xl text-on-primary reveal">{title}</h2>
+        <p class="mt-4 max-w-[40ch] text-lg text-on-primary-muted reveal">{body}</p>
+      </div>
+      <div class="col-span-12 lg:col-span-5 flex flex-wrap gap-3 lg:justify-end reveal">
+        <a href={bookHref} class="btn btn-light" data-track="booking_click">Book Consultation <Icon name="arrow-right" size={18} class="arrow" /></a>
+        {phoneHref && <a href={phoneHref} class="btn btn-outline-light" data-track="call_click"><Icon name="phone" size={18} /> Call</a>}
+        {whatsappHref && <a href={whatsappHref} class="btn btn-outline-light" data-track="whatsapp_click" target="_blank" rel="noopener"><Icon name="whatsapp" size={18} /> WhatsApp</a>}
+      </div>
+    </div>
+    <p class="mt-10 border-t border-line-on-primary pt-5 text-sm text-on-primary-muted reveal">
+      For emergencies, call 108 or go to the nearest emergency department.
+    </p>
+  </div>
+</section>
+
+<style>
+  .cta { position: relative; overflow: clip; background: var(--color-primary); color: var(--color-on-primary); }
+  .cta :global(.cta__motif) {
+    position: absolute;
+    right: -4%;
+    bottom: -30%;
+    width: min(50vw, 520px);
+    color: var(--color-on-primary);
+    opacity: 0.07;
+  }
+</style>

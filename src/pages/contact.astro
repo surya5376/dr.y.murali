@@ -1,0 +1,52 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import BookingBand from '@/components/BookingBand.astro';
+import Location from '@/components/Location.astro';
+import Pending from '@/components/Pending.astro';
+import Icon from '@/components/Icon.astro';
+import { site } from '@/data/site';
+import { phoneHref, whatsappHref, emailHref, addressLines } from '@/lib/contact';
+import { breadcrumbSchema, clinicSchema } from '@/lib/schema';
+
+const { clinic } = site;
+---
+<Base
+  title="Contact and directions"
+  description="Contact Dr. Y. Murali, pulmonologist at Srikara Hospital, Mythri Nagar, Madeenaguda, Hyderabad. Directions, consultation hours, WhatsApp and online booking."
+  schema={[breadcrumbSchema([{ name: 'Contact', path: '/contact' }]), clinicSchema()]}
+>
+  <PageHeader
+    title="Contact"
+    eyebrow="Visit or get in touch"
+    intro={`${addressLines().join(', ')}.`}
+    crumbs={[{ name: 'Contact', path: '/contact' }]}
+  >
+    <ul class="contact-list mt-10">
+      <li>
+        <Icon name="phone" size={20} class="text-primary" />
+        <span class="eyebrow text-ink-muted">Phone</span>
+        <Pending value={clinic.phone}><a href={phoneHref} class="link-underline" data-track="call_click">{clinic.phone}</a></Pending>
+      </li>
+      <li>
+        <Icon name="whatsapp" size={20} class="text-primary" />
+        <span class="eyebrow text-ink-muted">WhatsApp</span>
+        <Pending value={clinic.whatsapp}><a href={whatsappHref} class="link-underline" data-track="whatsapp_click" target="_blank" rel="noopener">Message the clinic</a></Pending>
+      </li>
+      <li>
+        <Icon name="mail" size={20} class="text-primary" />
+        <span class="eyebrow text-ink-muted">Email</span>
+        <Pending value={clinic.email}><a href={emailHref} class="link-underline">{clinic.email}</a></Pending>
+      </li>
+    </ul>
+  </PageHeader>
+
+  <BookingBand index="01" />
+  <Location index="02" />
+</Base>
+
+<style>
+  .contact-list { display: grid; gap: 0; max-width: 40rem; }
+  .contact-list li { display: grid; grid-template-columns: 1.75rem 6.5rem 1fr; align-items: center; gap: 0.5rem; padding: 0.9rem 0; border-top: 1px solid var(--color-line); }
+  .contact-list li:last-child { border-bottom: 1px solid var(--color-line); }
+</style>

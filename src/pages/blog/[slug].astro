@@ -1,0 +1,63 @@
+---
+import { render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import DraftBanner from '@/components/DraftBanner.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { getConditions, getPublishedPosts } from '@/lib/content';
+import { articleSchema, breadcrumbSchema, physicianSchema } from '@/lib/schema';
+import { site } from '@/data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const path = `/blog/${post.id}`;
+const fmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const conditions = (await getConditions()).filter((c) => c.published && d.relatedConditions.includes(c.entry.id));
+---
+<Base
+  title={d.title}
+  description={d.description}
+  ogType="article"
+  schema={[
+    breadcrumbSchema([{ name: 'Blog', path: '/blog' }, { name: d.title, path }]),
+    articleSchema({ title: d.title, description: d.description, path, published: d.publishDate, updated: d.updatedDate }),
+    physicianSchema(),
+  ]}
+>
+  <PageHeader title={d.title} crumbs={[{ name: 'Blog', path: '/blog' }, { name: d.title, path }]}>
+    <p class="mt-6 text-sm text-ink-muted">
+      By {site.doctor.displayName}, {site.doctor.role} ·
+      <time datetime={d.publishDate.toISOString()}>{fmt.format(d.publishDate)}</time>
+      {d.updatedDate && <Fragment> · Updated <time datetime={d.updatedDate.toISOString()}>{fmt.format(d.updatedDate)}</time></Fragment>}
+    </p>
+  </PageHeader>
+
+  <div class="container-x grid-12 py-16 md:py-24">
+    <article class="col-span-12 lg:col-span-8 lg:col-start-3">
+      <DraftBanner status={d.status} file={`src/content/blog/${post.id}.md`} />
+      <div class="prose prose-clinic prose-lg">
+        <Content />
+      </div>
+
+      {conditions.length > 0 && (
+        <nav class="mt-14 border-t border-line pt-8" aria-label="Related conditions">
+          <h2 class="eyebrow text-ink-muted">Related conditions</h2>
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {conditions.map(({ entry }) => (
+              <li><a href={`/conditions/${entry.id}`} class="btn btn-ghost">{entry.data.name}</a></li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </article>
+  </div>
+
+  <CtaBand />
+</Base>

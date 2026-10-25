@@ -36,7 +36,7 @@ function postalAddress() {
   const a = clinic.address;
   return compact({
     '@type': 'PostalAddress',
-    streetAddress: `${a.street}, ${a.locality}`,
+    streetAddress: `${a.building}, ${a.street}, ${a.area}, ${a.locality}`,
     addressLocality: a.city,
     addressRegion: a.region,
     postalCode: a.postalCode,
@@ -51,7 +51,7 @@ export function clinicSchema() {
     name: `${site.brand}, ${doctor.displayName}`,
     url: site.url,
     image: url('/og/home.png'),
-    logo: url('/apple-touch-icon.png'),
+    logo: url('/logo.png'),
     telephone: phoneHref ? clinic.phone : null,
     email: clinic.email,
     address: postalAddress(),

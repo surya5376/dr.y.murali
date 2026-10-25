@@ -7,7 +7,14 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "todos": "node scripts/todos.mjs",
+    "placeholders": "node scripts/make-placeholders.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "shoot": "node scripts/shoot.mjs"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
@@ -21,6 +28,7 @@
     "lucide-static": "^1.61.0",
     "satori": "^0.63.2",
     "sharp": "^0.35.5",
+    "simple-icons": "^16.35.0",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {

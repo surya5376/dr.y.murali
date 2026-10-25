@@ -1,0 +1,21 @@
+---
+import Base from '@/layouts/Base.astro';
+import BreathLine from '@/components/BreathLine.astro';
+import Icon from '@/components/Icon.astro';
+import { bookHref } from '@/lib/contact';
+---
+<Base title="Page not found" description="The page you were looking for could not be found. Visit the UrLungDoctor homepage, conditions we treat, or book a consultation in Madeenaguda." noindex>
+  <section class="container-x grid min-h-[80vh] place-items-center py-[calc(var(--header-h)+3rem)] text-center">
+    <div>
+      <BreathLine variant="hero" class="mx-auto w-40 text-primary" />
+      <p class="eyebrow mt-10 text-ink-muted">Error 404</p>
+      <h1 class="mt-3 text-4xl text-primary-strong">This page could not be found.</h1>
+      <p class="mx-auto mt-4 max-w-[36ch] text-lg text-ink-muted">The link may be out of date, or the page may have moved. These may help:</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="/" class="btn btn-primary">Go to homepage <Icon name="arrow-right" size={18} class="arrow" /></a>
+        <a href="/#conditions" class="btn btn-ghost">Conditions</a>
+        <a href={bookHref} class="btn btn-ghost" data-track="booking_click">Book Consultation</a>
+      </div>
+    </div>
+  </section>
+</Base>

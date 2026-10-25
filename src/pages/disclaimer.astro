@@ -1,0 +1,40 @@
+---
+import Legal from '@/layouts/Legal.astro';
+import { site } from '@/data/site';
+---
+<Legal
+  title="Medical disclaimer"
+  path="/disclaimer"
+  updated="December 2026"
+  description="The information on urlungdoctor.in is for general education and does not replace a consultation. Read the medical disclaimer and what to do in an emergency."
+>
+  <h2>Educational information only</h2>
+  <p>
+    The content on this website, including condition pages and articles, is written for general education. It does not replace a
+    consultation, diagnosis or treatment by a qualified doctor who has examined you. Do not start, stop or change any medicine based on this
+    website.
+  </p>
+
+  <h2>No doctor–patient relationship</h2>
+  <p>
+    Reading this website or sending an appointment request does not create a doctor–patient relationship. That relationship begins at your
+    consultation with {site.doctor.displayName}.
+  </p>
+
+  <h2>Emergencies</h2>
+  <p>
+    <strong>For emergencies, call 108 or go to the nearest emergency department.</strong> Do not use the website form, WhatsApp or email
+    for urgent medical problems, as they are not monitored around the clock.
+  </p>
+
+  <h2>Individual results vary</h2>
+  <p>
+    Every person's condition is different. Descriptions of tests and treatments explain what is commonly done and are not a promise of any
+    particular result.
+  </p>
+
+  <h2>External links</h2>
+  <p>
+    Links to other websites, such as maps, are provided for convenience. We are not responsible for the content of external sites.
+  </p>
+</Legal>

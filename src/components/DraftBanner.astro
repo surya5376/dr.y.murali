@@ -1,0 +1,25 @@
+---
+/** Dev/preview banner on medical content still awaiting the doctor's approval. */
+import { REVIEW_MODE } from '@/lib/env';
+interface Props { status: 'draft' | 'approved'; file: string }
+const { status, file } = Astro.props;
+---
+{REVIEW_MODE && status === 'draft' && (
+  <div class="draft-banner" role="note">
+    <strong>Draft medical content.</strong> Not published on the live site until Dr. Murali approves it.
+    Set <code>status: approved</code> in <code>{file}</code> after review.
+  </div>
+)}
+
+<style>
+  .draft-banner {
+    margin-bottom: 2.5rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px dashed var(--color-pending);
+    border-radius: var(--radius-md);
+    background: rgb(255 248 230 / 0.9);
+    color: var(--color-pending);
+    font-size: var(--text-sm);
+  }
+  .draft-banner code { font-size: 0.85em; }
+</style>

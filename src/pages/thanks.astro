@@ -1,0 +1,17 @@
+---
+/** Shown after a booking request when JavaScript is unavailable. */
+import Base from '@/layouts/Base.astro';
+import BreathLine from '@/components/BreathLine.astro';
+---
+<Base title="Request received" description="Thank you. Your appointment request has been sent to the clinic, and the team will contact you by phone or WhatsApp to confirm a time." noindex>
+  <section class="container-x grid min-h-[80vh] place-items-center py-[calc(var(--header-h)+3rem)] text-center">
+    <div>
+      <BreathLine variant="hero" class="mx-auto w-40 text-primary" />
+      <h1 class="mt-10 text-4xl text-primary-strong">Thank you. Your request has been sent.</h1>
+      <p class="mx-auto mt-4 max-w-[40ch] text-lg text-ink-muted">
+        The clinic will contact you to confirm a time. If your symptoms get worse, call 108 or go to the nearest emergency department.
+      </p>
+      <a href="/" class="btn btn-primary mt-8">Back to homepage</a>
+    </div>
+  </section>
+</Base>

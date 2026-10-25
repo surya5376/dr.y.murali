@@ -19,7 +19,7 @@ export const mapEmbedSrc = `https://www.google.com/maps?q=${encodeURIComponent(c
 
 export function addressLines(): string[] {
   const a = clinic.address;
-  return [a.street, a.locality, has(a.postalCode) ? `${a.city} ${a.postalCode}` : a.city, a.region];
+  return [a.building, a.street, `${a.area} / ${a.locality}`, has(a.postalCode) ? `${a.city} ${a.postalCode}` : a.city, a.region];
 }
 
 export const bookHref = '/contact#book';

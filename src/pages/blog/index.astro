@@ -1,0 +1,32 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import PostCard from '@/components/PostCard.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { getPublishedPosts } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/schema';
+
+const posts = await getPublishedPosts();
+---
+<Base
+  title="Patient education: lung health articles"
+  description="Plain-language articles on cough, asthma, COPD, sleep apnea and lung tests from Dr. Y. Murali, pulmonologist in Madeenaguda, Hyderabad. Read and book."
+  schema={[breadcrumbSchema([{ name: 'Blog', path: '/blog' }])]}
+>
+  <PageHeader
+    title="Patient education"
+    eyebrow="Blog"
+    intro="Clear, practical guides to common lung and breathing problems: what they are, how they are tested, and when to see a doctor."
+    crumbs={[{ name: 'Blog', path: '/blog' }]}
+  />
+  <section class="container-x py-16 md:py-24" aria-label="Articles">
+    {posts.length > 0 ? (
+      <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post, i) => <li class="reveal" style={`--i:${i % 3}`}><PostCard post={post} headingLevel="h2" /></li>)}
+      </ul>
+    ) : (
+      <p class="max-w-[40ch] font-serif text-2xl text-primary-strong">New articles are being prepared and will appear here soon.</p>
+    )}
+  </section>
+  <CtaBand />
+</Base>

@@ -1,0 +1,70 @@
+---
+/**
+ * DRAFT privacy notice written for India's Digital Personal Data Protection
+ * Act, 2023. Have it reviewed by a legal adviser before launch.
+ */
+import Legal from '@/layouts/Legal.astro';
+import Pending from '@/components/Pending.astro';
+import { site } from '@/data/site';
+import { emailHref, addressLines } from '@/lib/contact';
+
+const { clinic, analytics } = site;
+const usesAnalytics = Boolean(analytics.plausibleDomain || analytics.ga4Id);
+---
+<Legal
+  title="Privacy notice"
+  path="/privacy"
+  updated="December 2026"
+  description="How UrLungDoctor collects, uses and protects the personal information you share through this website, including appointment requests, and how to contact us."
+>
+  <p>
+    This notice explains how {site.brand} (the practice of {site.doctor.displayName}, {clinic.hospital}, {clinic.address.locality}, Hyderabad)
+    handles personal information shared through urlungdoctor.in. We collect as little as possible and use it only to respond to you.
+  </p>
+
+  <h2>What we collect</h2>
+  <p>When you send an appointment request, we receive:</p>
+  <ul>
+    <li>your name and mobile number</li>
+    <li>the concern you select and your preferred time</li>
+    <li>your consent to be contacted</li>
+  </ul>
+  <p>Please do not send detailed medical records through the website. Bring them to your consultation instead.</p>
+  <p>
+    Like most websites, our hosting provider automatically processes technical information such as IP address and browser type to deliver
+    pages securely.
+    {usesAnalytics
+      ? ' We also use privacy-focused analytics to count page visits and button clicks in aggregate. It does not identify you personally.'
+      : ' We do not use advertising or tracking cookies.'}
+  </p>
+
+  <h2>Why we use it</h2>
+  <p>
+    We use your details only to contact you about your appointment request by phone or WhatsApp. We do not sell your information or use it
+    for marketing.
+  </p>
+
+  <h2>Who processes it</h2>
+  <p>
+    The website is hosted by Vercel, and appointment requests are delivered to the clinic by email through Resend. These providers process
+    data on our behalf and only to provide their service.
+  </p>
+
+  <h2>How long we keep it</h2>
+  <p>
+    Appointment requests are kept only as long as needed to arrange your visit and meet legal and medical record-keeping requirements, after
+    which they are deleted.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>
+    Under the Digital Personal Data Protection Act, 2023, you may ask to access, correct or erase the personal data you have shared with us,
+    withdraw your consent, and raise a grievance. To do so, contact us using the details below.
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    Email: <Pending value={clinic.email}><a href={emailHref}>{clinic.email}</a></Pending><br />
+    Address: {addressLines().join(', ')}
+  </p>
+</Legal>

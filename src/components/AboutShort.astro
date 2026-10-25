@@ -1,17 +1,23 @@
 ---
 import { site } from '@/data/site';
+import { addressLines } from '@/lib/contact';
+import { has } from '@/lib/pending';
+import { REVIEW_MODE } from '@/lib/env';
 import Photo from './Photo.astro';
 import Icon from './Icon.astro';
 import SectionHeading from './SectionHeading.astro';
-import Pending from './Pending.astro';
+import Hours from './Hours.astro';
 
-const { doctor, photos } = site;
+const { doctor, clinic, photos } = site;
 interface Props { index: string }
 const { index } = Astro.props;
+const bio = doctor.bio.filter(has);
 ---
 <section class="section-y" aria-labelledby="about-title">
   <div class="container-x">
-    <SectionHeading index={index} eyebrow="About the doctor" title={`${doctor.displayName}, ${doctor.role}`} id="about-title" />
+    <SectionHeading index={index} eyebrow="About the doctor" title={doctor.displayName} id="about-title">
+      <p class="mt-4 text-xl text-primary">{doctor.role} · {doctor.specialtyLine}</p>
+    </SectionHeading>
 
     <div class="grid-12 mt-14 gap-y-12 md:mt-20">
       <div class="col-span-12 md:col-span-5 lg:col-span-4 reveal">
@@ -27,26 +33,36 @@ const { index } = Astro.props;
       </div>
 
       <div class="col-span-12 md:col-span-7 lg:col-span-7 lg:col-start-6">
-        <ol class="space-y-6">
-          {doctor.philosophy.lines.map((line, i) => (
-            <li class="philosophy reveal" style={`--i:${i}`}>
-              <span class="section-index">{String(i + 1).padStart(2, '0')}</span>
-              <p class="font-serif text-2xl text-primary-strong">{line}</p>
-            </li>
-          ))}
-        </ol>
+        {bio.map((p, i) => (
+          <p class="reveal font-serif text-2xl leading-snug text-primary-strong" style={`--i:${i}`}>{p}</p>
+        ))}
 
-        <div class="mt-12 border-t border-line pt-8 reveal">
-          <h3 class="eyebrow text-ink-muted">Qualifications</h3>
-          <ul class="mt-4 space-y-3">
-            {doctor.qualifications.map((q) => (
-              <li class="flex flex-wrap items-baseline gap-x-3">
-                <span class="font-semibold text-primary-strong">{q.degree}</span>
-                <span class="text-ink-muted"><Pending value={q.institution}>{q.institution}</Pending>{' '}<Pending value={q.year}>({q.year})</Pending></span>
-              </li>
-            ))}
-          </ul>
-          <a href="/about" class="mt-8 inline-flex items-center gap-2 font-semibold text-primary link-underline">
+        <dl class="practice mt-12 reveal">
+          <div>
+            <dt>Hospital</dt>
+            <dd class="font-semibold text-primary-strong">{clinic.hospital}</dd>
+          </div>
+          <div>
+            <dt>Department</dt>
+            <dd class="font-semibold text-primary-strong">{doctor.department}</dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd>{addressLines().slice(1).join(', ')}</dd>
+          </div>
+          {(has(clinic.hours) || REVIEW_MODE) && (
+            <div>
+              <dt>Consultation hours</dt>
+              <dd><Hours compact /></dd>
+            </div>
+          )}
+        </dl>
+
+        <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 reveal">
+          <a href="#book" class="btn btn-primary" data-track="booking_click">
+            Book Consultation <Icon name="arrow-right" size={18} class="arrow" />
+          </a>
+          <a href="/about" class="inline-flex items-center gap-2 font-semibold text-primary link-underline">
             Read full profile <Icon name="arrow-right" size={18} class="arrow" />
           </a>
         </div>
@@ -56,6 +72,16 @@ const { index } = Astro.props;
 </section>
 
 <style>
-  .about-photo { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 200px 200px var(--radius-lg) var(--radius-lg); background: var(--color-section); }
-  .philosophy { display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline; padding-bottom: 1.5rem; border-bottom: 1px solid var(--color-line); }
+  :global(.about-photo) { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 200px 200px var(--radius-lg) var(--radius-lg); background: var(--color-section); }
+  .practice > div {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .practice > div:last-child { border-bottom: 1px solid var(--color-line); }
+  .practice dt { font-size: var(--text-sm); color: var(--color-ink-muted); }
+  @media (min-width: 40rem) {
+    .practice > div { grid-template-columns: 11rem 1fr; align-items: baseline; }
+  }
 </style>

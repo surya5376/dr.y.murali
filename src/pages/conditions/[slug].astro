@@ -1,0 +1,122 @@
+---
+import { render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import DraftBanner from '@/components/DraftBanner.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import { getConditions } from '@/lib/content';
+import { diagnosticById } from '@/lib/diagnostics';
+import { REVIEW_MODE } from '@/lib/env';
+import { bookHref, phoneHref } from '@/lib/contact';
+import { breadcrumbSchema, clinicSchema } from '@/lib/schema';
+import { site } from '@/data/site';
+
+export async function getStaticPaths() {
+  const all = await getConditions();
+  return all.filter((c) => c.published).map(({ entry }) => ({ params: { slug: entry.id }, props: { entry, all } }));
+}
+
+const { entry, all } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const path = `/conditions/${entry.id}`;
+
+const related = d.relatedServices
+  .map(diagnosticById)
+  .filter((x): x is NonNullable<typeof x> => Boolean(x) && (x!.confirmed || REVIEW_MODE));
+const others = all.filter((c) => c.published && c.entry.id !== entry.id);
+
+const schema = [
+  breadcrumbSchema([{ name: 'Conditions', path: '/#conditions' }, { name: d.name, path }]),
+  {
+    '@type': 'MedicalWebPage',
+    name: d.title,
+    url: new URL(path, site.url).href,
+    description: d.metaDescription,
+    inLanguage: 'en-IN',
+    about: { '@type': 'MedicalCondition', name: d.name },
+    audience: { '@type': 'PeopleAudience', audienceType: 'Patient' },
+    ...(d.reviewedBy ? { reviewedBy: { '@type': 'Physician', name: d.reviewedBy }, lastReviewed: d.reviewedOn?.toISOString().slice(0, 10) } : {}),
+    publisher: { '@id': `${site.url}/#clinic` },
+  },
+  clinicSchema(),
+];
+---
+<Base fullTitle={d.metaTitle} description={d.metaDescription} schema={schema}>
+  <PageHeader title={d.title} eyebrow="Conditions" intro={d.summary} crumbs={[{ name: 'Conditions', path: '/#conditions' }, { name: d.name, path }]} />
+
+  <div class="container-x grid-12 gap-y-14 py-16 md:py-24">
+    <article class="col-span-12 lg:col-span-7">
+      <DraftBanner status={d.status} file={`src/content/conditions/${entry.id}.md`} />
+      <div class="prose prose-clinic prose-lg">
+        <Content />
+      </div>
+      <p class="mt-12 border-t border-line pt-6 text-sm text-ink-muted">
+        This page is for general education and does not replace a consultation with a qualified doctor.
+        {d.reviewedBy && <Fragment> Medically reviewed by {d.reviewedBy}{d.reviewedOn && `, ${d.reviewedOn.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}`}.</Fragment>}
+      </p>
+    </article>
+
+    <aside class="col-span-12 lg:col-span-4 lg:col-start-9">
+      <div class="aside-stack">
+        <div class="aside-card aside-card--book">
+          <p class="font-serif text-2xl text-primary-strong">Book a consultation</p>
+          <p class="mt-2 text-sm text-ink-muted">{site.doctor.displayName}, {site.clinic.hospital}, {site.clinic.address.locality}</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a href={bookHref} class="btn btn-primary" data-track="booking_click">Book Consultation</a>
+            {phoneHref && <a href={phoneHref} class="btn btn-ghost" data-track="call_click"><Icon name="phone" size={18} /> Call</a>}
+          </div>
+        </div>
+
+        {related.length > 0 && (
+          <div class="aside-card">
+            <h2 class="eyebrow text-ink-muted">Related services</h2>
+            <ul class="mt-4 space-y-4">
+              {related.map((s) => (
+                <li>
+                  <a href={`/services#${s.id}`} class="font-semibold text-primary link-underline">{s.name}</a>
+                  <p class="mt-1 text-sm text-ink-muted">{s.summary}</p>
+                  {!s.confirmed && <span class="pending-chip mt-1">Unconfirmed</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {others.length > 0 && (
+          <nav class="aside-card" aria-label="Other conditions">
+            <h2 class="eyebrow text-ink-muted">Other conditions</h2>
+            <ul class="mt-3">
+              {others.map(({ entry: o }) => (
+                <li><a href={`/conditions/${o.id}`} class="other-link">{o.data.name}<Icon name="arrow-right" size={16} class="arrow" /></a></li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
+    </aside>
+  </div>
+
+  <CtaBand title={`Questions about ${d.name.toLowerCase()}?`} />
+</Base>
+
+<style>
+  @media (min-width: 64rem) {
+    .aside-stack { position: sticky; top: calc(var(--header-h) + 2rem); }
+  }
+  .aside-stack { display: grid; gap: 1rem; }
+  .aside-card { padding: 1.5rem; border: 1px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-surface); }
+  .aside-card--book { background: var(--color-section); border-color: transparent; }
+  .other-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--color-line);
+    text-decoration: none;
+    color: var(--color-primary-strong);
+  }
+  li:last-child .other-link { border-bottom: 0; }
+  .other-link:hover { color: var(--color-primary); }
+</style>

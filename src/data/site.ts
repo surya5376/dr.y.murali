@@ -24,8 +24,10 @@ export const site = {
     displayName: 'Dr. Y. Murali',
     /** The brief also mentions "Yelchuri Murali". Confirm the exact spelling, then set it here. */
     fullName: 'TODO_FULL_NAME',
-    role: 'Pulmonologist',
+    role: 'Consultant Pulmonologist',
     specialty: 'Pulmonology',
+    specialtyLine: 'Pulmonologist & Respiratory Specialist',
+    department: 'Department of Pulmonology & Respiratory Medicine',
     /** Confirm exact degree titles as printed on certificates (e.g. "MD (Pulmonary Medicine)"). */
     qualifications: [
       { degree: 'MBBS', institution: 'TODO_MBBS_INSTITUTION', year: 'TODO_MBBS_YEAR' },
@@ -39,8 +41,8 @@ export const site = {
     },
     /** Number of years in practice. Leave null unless the doctor provides it. */
     yearsOfPractice: null as number | null,
-    /** Consultation languages, e.g. ['English', 'Telugu', 'Hindi']. Only if provided. */
-    languages: [] as string[],
+    /** Consultation languages. */
+    languages: ['Telugu', 'English', 'Hindi'] as string[],
     /** Previous positions, only confirmed ones: { role, place, years } */
     experience: [] as { role: string; place: string; years?: string }[],
     /** Short philosophy, three lines. DRAFT, needs doctor approval. */
@@ -52,27 +54,31 @@ export const site = {
         'Leave every visit with a clear next step you understand.',
       ],
     },
-    /** Long-form profile paragraphs for /about. To be written with the doctor. */
-    bio: ['TODO_DOCTOR_BIO_PARAGRAPH_1', 'TODO_DOCTOR_BIO_PARAGRAPH_2'],
+    /** Profile paragraphs, shown on the homepage About section and /about. */
+    bio: [
+      'Practicing at Srikara Hospital in Mythri Nagar, Madeenaguda, Hyderabad. Dr. Y. Murali provides comprehensive clinical evaluation and continuous management for complex airway disorders, chronic cough, interstitial lung disease, and respiratory infections with an emphasis on physiological diagnostic precision and patient-centered communication.',
+    ],
   },
 
   clinic: {
     name: 'UrLungDoctor',
     hospital: 'Srikara Hospital',
     address: {
-      street: 'Srikara Hospital, Mythri Nagar',
+      building: 'Srikara Hospital',
+      street: '222, Mythri Nagar, Phase II',
+      area: 'Hafeezpet',
       locality: 'Madeenaguda',
       city: 'Hyderabad',
       region: 'Telangana',
-      postalCode: 'TODO_PINCODE',
+      postalCode: '500049',
       country: 'IN',
     },
     /** Exact coordinates of the hospital entrance, from Google Maps. */
     geo: { lat: null as number | null, lng: null as number | null },
     /** Use full international format, e.g. '+91 98xxx xxxxx' */
-    phone: 'TODO_PHONE',
+    phone: '+91 81792 93235',
     /** WhatsApp number in international format without + or spaces, e.g. '9198xxxxxxxx' */
-    whatsapp: 'TODO_WHATSAPP',
+    whatsapp: '918179293235',
     email: 'TODO_EMAIL',
     /** Consultation hours. Leave empty until confirmed. Example: { days: 'Mon–Sat', open: '10:00', close: '14:00' } */
     hours: [] as Hours[],
@@ -103,12 +109,14 @@ export const site = {
     {
       id: 'pft',
       name: 'Pulmonary function tests (PFT) and spirometry',
+      short: 'Lung Function Tests (PFT)',
       summary: 'Breathing tests that measure how much air your lungs hold and how quickly you can move it.',
       confirmed: true,
     },
     {
       id: 'xray',
       name: 'Chest X-ray review',
+      short: 'Chest X-ray Review',
       summary: 'Careful review of new or previous chest X-rays, explained alongside your symptoms.',
       confirmed: true,
     },
@@ -226,8 +234,8 @@ export const site = {
    * (JPG or PNG, at least the listed size) and set pending: false.
    */
   photos: {
-    portrait: { file: 'doctor-portrait.jpg', width: 960, height: 1200, alt: 'Dr. Y. Murali, pulmonologist', pending: true },
-    aboutPortrait: { file: 'doctor-at-desk.jpg', width: 960, height: 1200, alt: 'Dr. Y. Murali in the consultation room', pending: true },
+    portrait: { file: 'doctor-portrait.jpg', width: 1024, height: 1280, alt: 'Dr. Y. Murali, consultant pulmonologist, in a white coat with a stethoscope', pending: false },
+    aboutPortrait: { file: 'doctor-at-desk.jpg', width: 880, height: 1100, alt: 'Portrait of Dr. Y. Murali at the clinic', pending: false },
   },
   gallery: [
     { file: 'clinic-1.jpg', alt: 'TODO_ALT_CLINIC_RECEPTION', pending: true },
@@ -243,8 +251,17 @@ export const site = {
     ga4Id: null as string | null, // e.g. 'G-XXXXXXXXXX'
   },
 
+  /** Short line under the logo in the footer. */
+  footerBlurb:
+    'Consultations for lung and breathing conditions with Dr. Y. Murali, Consultant Pulmonologist at Srikara Hospital, Madeenaguda, Hyderabad.',
+
+  /** Profile links. Each icon appears in the footer only once its URL is filled in. */
   social: {
     googleBusinessProfile: 'TODO_GBP_URL',
+    facebook: null as string | null,
+    instagram: null as string | null,
+    youtube: null as string | null,
+    x: null as string | null,
   },
 } as const;
 
