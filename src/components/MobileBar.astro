@@ -1,0 +1,53 @@
+---
+/** Fixed bottom bar on mobile with Call and WhatsApp. Hidden if neither number is set. */
+import Icon from './Icon.astro';
+import { phoneHref, whatsappHref } from '@/lib/contact';
+import { REVIEW_MODE } from '@/lib/env';
+const show = phoneHref || whatsappHref || REVIEW_MODE;
+---
+{show && (
+  <div class="mobile-bar md:hidden" role="region" aria-label="Quick contact">
+    {phoneHref ? (
+      <a href={phoneHref} class="mobile-bar__btn" data-track="call_click"><Icon name="phone" size={18} /> Call</a>
+    ) : REVIEW_MODE && <span class="mobile-bar__btn"><span class="pending-chip">Pending · TODO_PHONE</span></span>}
+    {whatsappHref ? (
+      <a href={whatsappHref} class="mobile-bar__btn mobile-bar__btn--wa" data-track="whatsapp_click" target="_blank" rel="noopener">
+        <Icon name="whatsapp" size={18} /> WhatsApp
+      </a>
+    ) : REVIEW_MODE && <span class="mobile-bar__btn"><span class="pending-chip">Pending · TODO_WHATSAPP</span></span>}
+  </div>
+)}
+
+<style>
+  .mobile-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 0.5rem;
+    padding: 0.5rem var(--gutter) calc(0.5rem + env(safe-area-inset-bottom));
+    background: rgb(247 244 238 / 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--color-line);
+  }
+  @media (min-width: 48rem) { .mobile-bar { display: none; } }
+  .mobile-bar__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    text-decoration: none;
+    color: var(--color-primary);
+    border: 1px solid var(--color-line-strong);
+  }
+  .mobile-bar__btn--wa { background: var(--color-primary); color: var(--color-on-primary); border-color: transparent; }
+  :global(body) { padding-bottom: calc(var(--mobile-bar-h) + env(safe-area-inset-bottom)); }
+  @media (min-width: 48rem) { :global(body) { padding-bottom: 0; } }
+</style>

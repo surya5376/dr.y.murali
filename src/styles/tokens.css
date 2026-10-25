@@ -1,0 +1,119 @@
+/*
+ * Design tokens. The single source of colour, type, spacing and motion.
+ * Components reference these (directly or via Tailwind utilities generated
+ * from @theme). Never hardcode hex values in components.
+ */
+@theme {
+  /* Remove Tailwind's default palette so only brand tokens exist. */
+  --color-*: initial;
+
+  /* Brand palette */
+  --color-primary: #0f3d3e; /* deep teal */
+  --color-bg: #f7f4ee; /* ivory */
+  --color-section: #dce6df; /* soft sage */
+  --color-accent: #c9a97a; /* warm sand, decorative only on light backgrounds (contrast) */
+  --color-ink: #16201f; /* body text */
+
+  /* Derived */
+  --color-ink-muted: #48524f; /* 7.4:1 on bg, 6.0:1 on section */
+  --color-primary-strong: #0a2c2d;
+  --color-on-primary: #f7f4ee;
+  --color-on-primary-muted: #c4d3cc; /* 8.2:1 on primary */
+  --color-surface: #fbfaf6; /* cards on ivory */
+  --color-line: rgb(22 32 31 / 0.14); /* hairlines */
+  --color-line-strong: rgb(22 32 31 / 0.28);
+  --color-line-on-primary: rgb(247 244 238 / 0.2);
+  --color-focus: #0f3d3e;
+  --color-error: #9b2c1f; /* 6.6:1 on bg */
+  --color-success: #1d5b3a;
+  --color-pending: #8a4b00; /* dev-only "content pending" chips */
+
+  /* Typography: two families, two weights each (see global.css @font-face) */
+  --font-serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Fluid type scale (375px → 1200px) */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
+  --text-base: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --text-base--line-height: 1.65;
+  --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lg--line-height: 1.6;
+  --text-xl: clamp(1.25rem, 1.14rem + 0.48vw, 1.5rem);
+  --text-xl--line-height: 1.35;
+  --text-2xl: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  --text-2xl--line-height: 1.2;
+  --text-3xl: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem);
+  --text-3xl--line-height: 1.12;
+  --text-4xl: clamp(2.25rem, 1.66rem + 2.5vw, 3.75rem);
+  --text-4xl--line-height: 1.05;
+  --text-display: clamp(2.5rem, 1.6rem + 3.9vw, 4.75rem);
+  --text-display--line-height: 1.02;
+  --text-numeral: clamp(3.5rem, 2.4rem + 4.6vw, 6.5rem);
+  --text-numeral--line-height: 1;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500; /* serif second weight */
+  --font-weight-semibold: 600; /* sans second weight */
+
+  /* Layout */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+  --container: 1200px;
+  --gutter: clamp(1.25rem, 0.8rem + 2vw, 2rem);
+  /* 72px at 375px viewport → 120px at 1200px */
+  --space-section: clamp(4.5rem, 3.136rem + 5.818vw, 7.5rem);
+  --header-h: 76px;
+  --mobile-bar-h: 64px;
+
+  --dur-reveal: 700ms;
+  --dur-fast: 180ms;
+  --dur-med: 320ms;
+  --stagger: 80ms;
+  --breath-cycle: 6s;
+}
+
+@media (max-width: 47.99rem) {
+  :root {
+    --header-h: 64px;
+    /* Shorter durations on mobile */
+    --dur-reveal: 500ms;
+    --stagger: 60ms;
+  }
+}
+
+/*
+ * Dark mode tokens: defined for future use, not activated at launch.
+ * Enable by setting data-theme="dark" on <html>.
+ */
+:root[data-theme="dark"] {
+  --color-primary: #8cc3bd;
+  --color-bg: #101716;
+  --color-section: #17211f;
+  --color-accent: #c9a97a;
+  --color-ink: #e9e5dc;
+  --color-ink-muted: #aeb6b2;
+  --color-primary-strong: #b5ddd8;
+  --color-on-primary: #0b1312;
+  --color-on-primary-muted: #1d3532;
+  --color-surface: #141c1b;
+  --color-line: rgb(233 229 220 / 0.14);
+  --color-line-strong: rgb(233 229 220 / 0.28);
+  --color-focus: #c9a97a;
+}

@@ -1,0 +1,27 @@
+---
+/** Large section numeral + eyebrow + serif title. Asymmetric by default. */
+import DraftNote from './DraftNote.astro';
+interface Props {
+  index: string;
+  eyebrow: string;
+  title: string;
+  id: string;
+  draft?: boolean;
+  tone?: 'light' | 'dark';
+}
+const { index, eyebrow, title, id, draft = false, tone = 'light' } = Astro.props;
+---
+<div class="section-heading grid-12 items-end gap-y-6">
+  <div class="col-span-12 md:col-span-3 reveal">
+    <span class:list={['numeral block', tone === 'dark' ? 'text-accent/80' : 'text-section-num']} aria-hidden="true">{index}</span>
+  </div>
+  <div class="col-span-12 md:col-span-9 reveal" style="--i:1">
+    <p class:list={['eyebrow', tone === 'dark' ? 'text-on-primary-muted' : 'text-ink-muted']}>{eyebrow}{draft && <DraftNote />}</p>
+    <h2 id={id} class:list={['mt-3 text-4xl max-w-[20ch]', tone === 'dark' ? 'text-on-primary' : 'text-primary-strong']}>{title}</h2>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .text-section-num { color: var(--color-accent); }
+</style>

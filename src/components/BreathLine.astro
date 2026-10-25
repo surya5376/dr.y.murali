@@ -1,0 +1,98 @@
+---
+/**
+ * BreathLine: the brand motif. A single thin line drawing of an airway and
+ * lungs. Pure SVG + CSS: draws its stroke on load (~1.2s), then breathes on a
+ * 6s cycle. All motion is disabled under prefers-reduced-motion.
+ *
+ * variant="hero"    large, draws on load, breathes
+ * variant="divider" hairline rule with the motif centred, breathes gently
+ * variant="mark"    small static mark (footer, logo-adjacent), low opacity
+ */
+interface Props {
+  variant?: 'hero' | 'divider' | 'mark';
+  class?: string;
+}
+const { variant = 'mark', class: cls = '' } = Astro.props;
+
+// Left-side strokes; the right side is mirrored around x = 120.
+const W = 240;
+const trachea = 'M120,6 L120,62';
+const left = [
+  'M120,62 C120,76 112,84 100,92', // left main bronchus
+  'M104,58 C96,40 80,32 66,40 C46,52 32,86 28,122 C25,150 34,172 56,174 C78,176 98,166 106,146 C112,130 110,108 104,96', // lung outline
+  'M100,92 C88,100 80,112 72,130', // lower lobe branch
+  'M88,101 C78,98 66,98 56,104', // upper lobe branch
+];
+const mirror = (d: string) =>
+  d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (_, x, y) => `${W - Number(x)},${y}`);
+const strokes = [trachea, ...left.flatMap((d) => [d, mirror(d)])];
+// Draw order: trachea → bronchi → outlines → branches
+const order = [0, 1, 1, 2, 2, 3, 3, 3, 3];
+---
+{variant === 'divider' ? (
+  <div class:list={['breath-divider', cls]} aria-hidden="true">
+    <span class="rule"></span>
+    <svg class="breathline is-breathing" viewBox="0 0 240 180" width="44" height="33" fill="none">
+      <g>{strokes.map((d) => <path d={d} />)}</g>
+    </svg>
+    <span class="rule"></span>
+  </div>
+) : (
+  <svg
+    class:list={['breathline', `breathline--${variant}`, variant === 'hero' && 'is-drawing is-breathing', cls]}
+    viewBox="0 0 240 180"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <g>{strokes.map((d, i) => <path d={d} pathLength="1" style={`--o:${order[i]}`} />)}</g>
+  </svg>
+)}
+
+<style>
+  .breathline {
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+  .breathline path { vector-effect: non-scaling-stroke; }
+  .breathline--mark { opacity: 0.35; }
+
+  .breath-divider {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    color: var(--color-primary);
+  }
+  .breath-divider .rule { flex: 1; height: 1px; background: var(--color-line); }
+  .breath-divider svg { opacity: 0.55; flex: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-drawing path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: bl-draw 1.2s var(--ease-in-out) forwards;
+      animation-delay: calc(var(--o, 0) * 160ms + 150ms);
+    }
+    .is-breathing g {
+      transform-box: fill-box;
+      transform-origin: 50% 40%;
+      animation: bl-breathe var(--breath-cycle) var(--ease-in-out) infinite;
+    }
+    .is-drawing.is-breathing g { animation-delay: 1.7s; }
+  }
+  /* Mobile: fewer simultaneous animations; dividers stay still */
+  @media (max-width: 47.99rem) {
+    .breath-divider .is-breathing g { animation: none; }
+  }
+
+  @keyframes bl-draw {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes bl-breathe {
+    0%, 100% { transform: scale(1); opacity: 0.82; }
+    45% { transform: scale(1.035); opacity: 1; }
+  }
+</style>

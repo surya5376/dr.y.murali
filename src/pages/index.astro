@@ -1,0 +1,15 @@
+---
+import Base from '@/layouts/Base.astro';
+import Hero from '@/components/Hero.astro';
+import TrustStrip from '@/components/TrustStrip.astro';
+import AboutShort from '@/components/AboutShort.astro';
+import ConditionsGrid from '@/components/ConditionsGrid.astro';
+import BreathLine from '@/components/BreathLine.astro';
+import { DEFAULT_TITLE } from '@/lib/seo';
+---
+<Base fullTitle={DEFAULT_TITLE}>
+  <Hero />
+  <TrustStrip />
+  <AboutShort />
+  <ConditionsGrid />
+</Base>

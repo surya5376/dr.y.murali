@@ -1,0 +1,16 @@
+---
+/**
+ * Renders the slot when `value` is filled in. When the value is a TODO
+ * placeholder it renders a dashed "content pending" chip in dev/preview, and
+ * nothing at all in production.
+ */
+import { REVIEW_MODE } from '@/lib/env';
+import { isPending } from '@/lib/pending';
+
+interface Props { value: unknown; label?: string }
+const { value, label } = Astro.props;
+const pending = isPending(value);
+const key = typeof value === 'string' && value.startsWith('TODO_') ? value : label ?? 'value';
+---
+{!pending && <slot />}
+{pending && REVIEW_MODE && <span class="pending-chip" title="Content pending: edit src/data/site.ts">Pending · {key}</span>}

@@ -1,0 +1,251 @@
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  UrLungDoctor: every clinic fact lives in this file.
+ *
+ *  RULES
+ *  • Never invent facts. Unknown values use a `TODO_…` string, `null`, or `[]`.
+ *  • Anything still `TODO_…` / null / [] is hidden on the production site and
+ *    shown as a dashed "content pending" chip in dev and preview builds.
+ *  • Copy marked `draft: true` is wording proposed by the developer and must be
+ *    approved by Dr. Murali. Run `npm run todos` for the full outstanding list.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+export type Hours = { days: string; open: string; close: string; note?: string };
+
+export const site = {
+  brand: 'UrLungDoctor',
+  url: 'https://urlungdoctor.in',
+  locale: 'en-IN',
+  /** Shown as a small notice bar. Set to null once the clinic is open. */
+  announcement: 'Consultations begin in December 2026.' as string | null,
+
+  doctor: {
+    displayName: 'Dr. Y. Murali',
+    /** The brief also mentions "Yelchuri Murali". Confirm the exact spelling, then set it here. */
+    fullName: 'TODO_FULL_NAME',
+    role: 'Pulmonologist',
+    specialty: 'Pulmonology',
+    /** Confirm exact degree titles as printed on certificates (e.g. "MD (Pulmonary Medicine)"). */
+    qualifications: [
+      { degree: 'MBBS', institution: 'TODO_MBBS_INSTITUTION', year: 'TODO_MBBS_YEAR' },
+      { degree: 'MD Pulmonology', institution: 'TODO_MD_INSTITUTION', year: 'TODO_MD_YEAR' },
+    ],
+    /** Additional fellowships / certifications. Only add confirmed items. */
+    additionalTraining: [] as string[],
+    registration: {
+      council: 'TODO_MEDICAL_COUNCIL', // e.g. Telangana State Medical Council (confirm)
+      number: 'TODO_REGISTRATION_NUMBER',
+    },
+    /** Number of years in practice. Leave null unless the doctor provides it. */
+    yearsOfPractice: null as number | null,
+    /** Consultation languages, e.g. ['English', 'Telugu', 'Hindi']. Only if provided. */
+    languages: [] as string[],
+    /** Previous positions, only confirmed ones: { role, place, years } */
+    experience: [] as { role: string; place: string; years?: string }[],
+    /** Short philosophy, three lines. DRAFT, needs doctor approval. */
+    philosophy: {
+      draft: true,
+      lines: [
+        'Listen first, and explain what your lungs are doing in plain words.',
+        'Order tests only when they will change the plan.',
+        'Leave every visit with a clear next step you understand.',
+      ],
+    },
+    /** Long-form profile paragraphs for /about. To be written with the doctor. */
+    bio: ['TODO_DOCTOR_BIO_PARAGRAPH_1', 'TODO_DOCTOR_BIO_PARAGRAPH_2'],
+  },
+
+  clinic: {
+    name: 'UrLungDoctor',
+    hospital: 'Srikara Hospital',
+    address: {
+      street: 'Srikara Hospital, Mythri Nagar',
+      locality: 'Madeenaguda',
+      city: 'Hyderabad',
+      region: 'Telangana',
+      postalCode: 'TODO_PINCODE',
+      country: 'IN',
+    },
+    /** Exact coordinates of the hospital entrance, from Google Maps. */
+    geo: { lat: null as number | null, lng: null as number | null },
+    /** Use full international format, e.g. '+91 98xxx xxxxx' */
+    phone: 'TODO_PHONE',
+    /** WhatsApp number in international format without + or spaces, e.g. '9198xxxxxxxx' */
+    whatsapp: 'TODO_WHATSAPP',
+    email: 'TODO_EMAIL',
+    /** Consultation hours. Leave empty until confirmed. Example: { days: 'Mon–Sat', open: '10:00', close: '14:00' } */
+    hours: [] as Hours[],
+    acceptsAppointments: true,
+    /** true only if walk-ins are accepted; null = unknown (hidden) */
+    walkIns: null as boolean | null,
+    /** Consultation fee. Leave TODO unless the doctor wants it published. */
+    fee: 'TODO_FEE',
+    mapQuery: 'Srikara Hospital, Mythri Nagar, Madeenaguda, Hyderabad',
+    /** Short landmark / parking note for /contact. */
+    directionsNote: 'TODO_DIRECTIONS_NOTE',
+  },
+
+  hero: {
+    draft: true,
+    eyebrow: 'Pulmonologist · Madeenaguda, Hyderabad',
+    /** Each array item renders as one masked line in the hero. */
+    headline: ['Calm, precise', 'lung care in', 'Hyderabad.'],
+    subhead:
+      'Consultations for cough, breathlessness, asthma, COPD, sleep apnea and chest infections, with clear explanations at every step.',
+  },
+
+  /** Six condition pages. Content lives in src/content/conditions/<slug>.md */
+  conditionOrder: ['asthma', 'copd', 'sleep-apnea', 'tuberculosis', 'lung-infections', 'breathlessness'],
+
+  /** Diagnostics and procedures. Only items with confirmed: true appear on the production site. */
+  diagnostics: [
+    {
+      id: 'pft',
+      name: 'Pulmonary function tests (PFT) and spirometry',
+      summary: 'Breathing tests that measure how much air your lungs hold and how quickly you can move it.',
+      confirmed: true,
+    },
+    {
+      id: 'xray',
+      name: 'Chest X-ray review',
+      summary: 'Careful review of new or previous chest X-rays, explained alongside your symptoms.',
+      confirmed: true,
+    },
+    {
+      id: 'sleep-study',
+      name: 'Sleep study (polysomnography)',
+      summary: 'Overnight monitoring of breathing and oxygen levels for suspected sleep apnea.',
+      confirmed: false, // TODO_CONFIRM: is this offered at Srikara Hospital or by referral?
+    },
+    {
+      id: 'bronchoscopy',
+      name: 'Bronchoscopy',
+      summary: 'A thin camera examination of the airways, used for selected diagnoses.',
+      confirmed: false, // TODO_CONFIRM
+    },
+    {
+      id: 'ct-review',
+      name: 'CT chest review',
+      summary: 'Interpretation of CT scans of the chest in the context of your history.',
+      confirmed: false, // TODO_CONFIRM
+    },
+    {
+      id: 'abg',
+      name: 'Pulse oximetry and arterial blood gas',
+      summary: 'Measuring oxygen and carbon dioxide levels in the blood.',
+      confirmed: false, // TODO_CONFIRM
+    },
+    {
+      id: 'inhaler-technique',
+      name: 'Inhaler technique review',
+      summary: 'Checking and correcting how inhalers are used, so each dose reaches the lungs.',
+      confirmed: false, // TODO_CONFIRM
+    },
+  ],
+
+  /** "How a visit works". DRAFT copy. */
+  visitSteps: {
+    draft: true,
+    steps: [
+      {
+        title: 'Book',
+        body: 'Request a time online, on WhatsApp or by phone. The clinic confirms your slot.',
+      },
+      {
+        title: 'Assessment',
+        body: 'An unhurried history and examination. Bring previous reports, X-rays and your current medicines.',
+      },
+      {
+        title: 'Tests if needed',
+        body: 'Breathing tests or imaging only when they will help answer a specific question.',
+      },
+      {
+        title: 'Clear plan',
+        body: 'You leave knowing the likely diagnosis, the treatment, and when to follow up.',
+      },
+    ],
+  },
+
+  /** "Why this clinic". DRAFT copy. */
+  pillars: {
+    draft: true,
+    items: [
+      {
+        title: 'Clear explanation',
+        body: 'Your results and options are explained in plain language, with time for questions.',
+      },
+      {
+        title: 'Timely care',
+        body: 'Appointments are scheduled to keep waiting short, and follow-ups are planned in advance.',
+      },
+      {
+        title: 'Honest pricing',
+        body: 'Consultation and test charges are shared before anything is done.',
+      },
+    ],
+  },
+
+  /** Homepage FAQ (also emitted as FAQPage schema). DRAFT, needs medical review. */
+  faq: {
+    draft: true,
+    items: [
+      {
+        q: 'When should I see a pulmonologist?',
+        a: 'Consider seeing a lung specialist if you have a cough or breathlessness that is not settling, wheezing, chest tightness, loud snoring with daytime sleepiness, coughing up blood, or an abnormal chest X-ray. Your family doctor may also refer you for a specialist opinion.',
+      },
+      {
+        q: 'My cough has lasted more than three weeks. Should I be concerned?',
+        a: 'A cough lasting longer than three weeks should be checked by a doctor. Common causes include asthma, post-nasal drip, acid reflux and lingering infection, and in India tuberculosis must also be ruled out. Seek care sooner if you notice blood in sputum, weight loss, fever or night sweats.',
+      },
+      {
+        q: 'What is the difference between asthma and COPD?',
+        a: 'Both narrow the airways. Asthma often starts earlier in life, comes and goes with triggers, and usually improves well with treatment. COPD typically develops after years of exposure to smoke or dust and causes more persistent breathlessness. Breathing tests help tell them apart, and some people have features of both.',
+      },
+      {
+        q: 'Do I need a sleep study?',
+        a: 'A sleep study may be advised if you snore loudly, someone has noticed pauses in your breathing at night, or you feel very sleepy during the day despite enough sleep. The doctor will first assess your symptoms and decide whether a study is useful.',
+      },
+      {
+        q: 'What should I bring to my first visit?',
+        a: 'Bring previous prescriptions, a list of current medicines (including inhalers), any X-rays or CT scans with their reports, recent blood tests, and discharge summaries if you have been admitted before.',
+      },
+      {
+        q: 'Do I need a referral to book?',
+        a: 'No referral is needed. You can book directly. If another doctor has referred you, please bring their letter.',
+      },
+      {
+        q: 'Is a breathing test (spirometry) painful?',
+        a: 'No. You breathe into a mouthpiece, sometimes with a deep breath and a fast, hard blow out. It can be tiring for a moment but is not painful. You may be asked to pause some inhalers before the test.',
+      },
+    ],
+  },
+
+  /**
+   * Photos. Drop real images into src/assets/photos/ using these filenames
+   * (JPG or PNG, at least the listed size) and set pending: false.
+   */
+  photos: {
+    portrait: { file: 'doctor-portrait.jpg', width: 960, height: 1200, alt: 'Dr. Y. Murali, pulmonologist', pending: true },
+    aboutPortrait: { file: 'doctor-at-desk.jpg', width: 960, height: 1200, alt: 'Dr. Y. Murali in the consultation room', pending: true },
+  },
+  gallery: [
+    { file: 'clinic-1.jpg', alt: 'TODO_ALT_CLINIC_RECEPTION', pending: true },
+    { file: 'clinic-2.jpg', alt: 'TODO_ALT_CONSULTATION_ROOM', pending: true },
+    { file: 'clinic-3.jpg', alt: 'TODO_ALT_PFT_LAB', pending: true },
+    { file: 'clinic-4.jpg', alt: 'TODO_ALT_HOSPITAL_ENTRANCE', pending: true },
+    { file: 'clinic-5.jpg', alt: 'TODO_ALT_WAITING_AREA', pending: true },
+  ],
+
+  /** Analytics: set ONE of these to enable. Events are already wired. */
+  analytics: {
+    plausibleDomain: null as string | null, // e.g. 'urlungdoctor.in'
+    ga4Id: null as string | null, // e.g. 'G-XXXXXXXXXX'
+  },
+
+  social: {
+    googleBusinessProfile: 'TODO_GBP_URL',
+  },
+} as const;
+
+export type Site = typeof site;

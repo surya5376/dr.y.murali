@@ -1,0 +1,52 @@
+---
+import { getConditions } from '@/lib/content';
+import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+import { REVIEW_MODE } from '@/lib/env';
+
+const conditions = await getConditions();
+---
+<section id="conditions" class="section-y bg-section" aria-labelledby="conditions-title">
+  <div class="container-x">
+    <SectionHeading index="02" eyebrow="Conditions we treat" title="Common lung and breathing problems" id="conditions-title" />
+    <ul class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 md:mt-20">
+      {conditions.map(({ entry, published }, i) => {
+        const Tag = published ? 'a' : 'div';
+        return (
+          <li class="reveal" style={`--i:${i % 3}`}>
+            <Tag href={published ? `/conditions/${entry.id}` : undefined} class="condition-card card-glow">
+              <span class="section-index">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="mt-10 text-2xl text-primary-strong">{entry.data.name}</h3>
+              <p class="mt-3 text-ink-muted">{entry.data.summary}</p>
+              {published && (
+                <span class="card-cta inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                  Learn more<span class="sr-only"> about {entry.data.name}</span> <Icon name="arrow-up-right" size={16} class="arrow" />
+                </span>
+              )}
+              {REVIEW_MODE && entry.data.status === 'draft' && <span class="pending-chip mt-4">Draft · needs approval</span>}
+            </Tag>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .condition-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    height: 100%;
+    padding: 2rem 1.75rem 2.25rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    color: inherit;
+  }
+  @media (min-width: 64rem) { .condition-card { padding: 2.5rem 2.25rem 2.75rem; } }
+  .card-cta { margin-top: auto; padding-top: 2rem; }
+  a.condition-card:hover { border-color: var(--color-line-strong); }
+  a.condition-card:hover h3 { color: var(--color-primary); }
+</style>

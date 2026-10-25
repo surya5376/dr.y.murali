@@ -1,0 +1,59 @@
+---
+import { site } from '@/data/site';
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+import Pending from './Pending.astro';
+
+const { doctor, photos } = site;
+---
+<section class="section-y" aria-labelledby="about-title">
+  <div class="container-x">
+    <SectionHeading index="01" eyebrow="About the doctor" title={`${doctor.displayName}, ${doctor.role}`} id="about-title" />
+
+    <div class="grid-12 mt-14 gap-y-12 md:mt-20">
+      <div class="col-span-12 md:col-span-5 lg:col-span-4 reveal">
+        <Photo
+          file={photos.aboutPortrait.file}
+          alt={photos.aboutPortrait.alt}
+          pending={photos.aboutPortrait.pending}
+          widths={[320, 480, 720]}
+          sizes="(min-width: 1024px) 380px, (min-width: 768px) 40vw, 90vw"
+          class="about-photo"
+          imgClass="h-full w-full object-cover"
+        />
+      </div>
+
+      <div class="col-span-12 md:col-span-7 lg:col-span-7 lg:col-start-6">
+        <ol class="space-y-6">
+          {doctor.philosophy.lines.map((line, i) => (
+            <li class="philosophy reveal" style={`--i:${i}`}>
+              <span class="section-index">{String(i + 1).padStart(2, '0')}</span>
+              <p class="font-serif text-2xl text-primary-strong">{line}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div class="mt-12 border-t border-line pt-8 reveal">
+          <h3 class="eyebrow text-ink-muted">Qualifications</h3>
+          <ul class="mt-4 space-y-3">
+            {doctor.qualifications.map((q) => (
+              <li class="flex flex-wrap items-baseline gap-x-3">
+                <span class="font-semibold text-primary-strong">{q.degree}</span>
+                <span class="text-ink-muted"><Pending value={q.institution}>{q.institution}</Pending>{' '}<Pending value={q.year}>({q.year})</Pending></span>
+              </li>
+            ))}
+          </ul>
+          <a href="/about" class="mt-8 inline-flex items-center gap-2 font-semibold text-primary link-underline">
+            Read full profile <Icon name="arrow-right" size={18} class="arrow" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-photo { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 200px 200px var(--radius-lg) var(--radius-lg); background: var(--color-section); }
+  .philosophy { display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline; padding-bottom: 1.5rem; border-bottom: 1px solid var(--color-line); }
+</style>

@@ -1,0 +1,65 @@
+---
+import { site } from '@/data/site';
+import { nav, legalNav } from '@/data/nav';
+import { addressLines, phoneHref, emailHref } from '@/lib/contact';
+import Pending from './Pending.astro';
+import BreathLine from './BreathLine.astro';
+import Hours from './Hours.astro';
+
+const { clinic, doctor } = site;
+const year = new Date().getFullYear();
+---
+<footer class="footer on-primary">
+  <div class="container-x">
+    <div class="grid-12 gap-y-12 pt-20 pb-12 md:pt-28">
+      <div class="col-span-12 lg:col-span-4">
+        <p class="font-serif text-3xl">Ur<span class="font-medium">Lung</span>Doctor</p>
+        <p class="mt-3 text-on-primary-muted">{doctor.displayName}, {doctor.role}<br />{clinic.hospital}, {clinic.address.locality}</p>
+        <BreathLine variant="mark" class="footer-mark mt-10" />
+      </div>
+
+      <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+        <h2 class="eyebrow text-accent">Visit</h2>
+        <address class="mt-4 not-italic leading-relaxed">
+          {addressLines().map((l) => <Fragment>{l}<br /></Fragment>)}
+        </address>
+        <Pending value={clinic.address.postalCode}><span></span></Pending>
+        <ul class="mt-4 space-y-1.5">
+          <li><Pending value={clinic.phone}><a href={phoneHref} class="link-underline" data-track="call_click">{clinic.phone}</a></Pending></li>
+          <li><Pending value={clinic.email}><a href={emailHref} class="link-underline">{clinic.email}</a></Pending></li>
+        </ul>
+      </div>
+
+      <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+        <h2 class="eyebrow text-accent">Hours</h2>
+        <div class="mt-4"><Hours compact /></div>
+      </div>
+
+      <div class="col-span-12 lg:col-span-2">
+        <h2 class="eyebrow text-accent">Pages</h2>
+        <ul class="mt-4 space-y-1.5">
+          {[...nav, ...legalNav].map((l) => <li><a href={l.href} class="link-underline">{l.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-line-on-primary py-8 text-sm text-on-primary-muted space-y-3">
+      <p>
+        The information on this website is for general education and does not replace a consultation with a qualified doctor.
+        For emergencies, call 108 or go to the nearest emergency department.
+      </p>
+      <p class="flex flex-wrap gap-x-6 gap-y-1">
+        <span>© {year} {site.brand}</span>
+        <span>
+          Reg. No.: <Pending value={doctor.registration.number}>{doctor.registration.number}</Pending>
+          {' '}<Pending value={doctor.registration.council}>({doctor.registration.council})</Pending>
+        </span>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--color-primary-strong); color: var(--color-on-primary); }
+  .footer :global(.footer-mark) { width: 120px; height: 90px; color: var(--color-accent); opacity: 0.45; }
+</style>

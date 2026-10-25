@@ -1,0 +1,52 @@
+---
+import { site } from '@/data/site';
+import { has } from '@/lib/pending';
+import { REVIEW_MODE } from '@/lib/env';
+import Icon from './Icon.astro';
+
+const { doctor, clinic } = site;
+type Item = { icon: 'building' | 'stethoscope' | 'languages' | 'calendar'; label: string; value: string; pending?: string };
+const items: Item[] = [{ icon: 'building', label: 'Hospital', value: `${clinic.hospital}, ${clinic.address.locality}` }];
+
+if (doctor.yearsOfPractice) items.push({ icon: 'stethoscope', label: 'In practice', value: `${doctor.yearsOfPractice}+ years` });
+else if (REVIEW_MODE) items.push({ icon: 'stethoscope', label: 'In practice', value: '', pending: 'yearsOfPractice' });
+
+if (has(doctor.languages)) items.push({ icon: 'languages', label: 'Languages', value: doctor.languages.join(', ') });
+else if (REVIEW_MODE) items.push({ icon: 'languages', label: 'Languages', value: '', pending: 'languages' });
+
+if (clinic.acceptsAppointments && clinic.walkIns === true) items.push({ icon: 'calendar', label: 'Visits', value: 'Appointments and walk-ins' });
+else if (clinic.acceptsAppointments) items.push({ icon: 'calendar', label: 'Visits', value: 'By appointment', pending: clinic.walkIns === null ? 'walkIns' : undefined });
+---
+<section aria-label="At a glance" class="border-y border-line bg-bg">
+  <ul class="container-x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+    {items.map((it, i) => (
+      <li class="trust-item reveal" style={`--i:${i}`}>
+        <Icon name={it.icon} size={22} class="text-primary flex-none" />
+        <div>
+          <p class="eyebrow text-ink-muted">{it.label}</p>
+          <p class="mt-1 text-primary-strong">
+            {it.value}
+            {it.pending && REVIEW_MODE && <span class="pending-chip">Pending · {it.pending}</span>}
+          </p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .trust-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .trust-item:last-child { border-bottom: 0; }
+  @media (min-width: 40rem) {
+    .trust-item { padding: 1.75rem 1.5rem 1.75rem 0; border-bottom: 0; }
+  }
+  @media (min-width: 64rem) {
+    .trust-item + .trust-item { padding-left: 1.5rem; border-left: 1px solid var(--color-line); }
+  }
+</style>

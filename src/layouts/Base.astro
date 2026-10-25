@@ -1,0 +1,107 @@
+---
+import '@/styles/global.css';
+import { site } from '@/data/site';
+import { REVIEW_MODE } from '@/lib/env';
+import { DEFAULT_DESCRIPTION, pageTitle, ogPathFor } from '@/lib/seo';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import MobileBar from '@/components/MobileBar.astro';
+
+interface Props {
+  title?: string;
+  /** Full <title> override (used by the homepage). */
+  fullTitle?: string;
+  description?: string;
+  /** JSON-LD objects to emit on this page. */
+  schema?: object[];
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  lang?: string;
+}
+const {
+  title,
+  fullTitle,
+  description = DEFAULT_DESCRIPTION,
+  schema = [],
+  noindex = false,
+  ogType = 'website',
+  lang = 'en-IN',
+} = Astro.props;
+
+const docTitle = fullTitle ?? pageTitle(title);
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site.url).href;
+const ogImage = new URL(ogPathFor(Astro.url.pathname), site.url).href;
+// Preview / review builds must never be indexed.
+const robots = noindex || REVIEW_MODE ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+const { plausibleDomain, ga4Id } = site.analytics;
+---
+<!doctype html>
+<html lang={lang} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{docTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#F7F4EE" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="preload" href="/fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.brand} />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content={docTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={docTitle} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={docTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
+    <slot name="head" />
+
+    {schema.length > 0 && (
+      <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': schema })} />
+    )}
+
+    {plausibleDomain && (
+      <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.js" />
+    )}
+    {ga4Id && (
+      <Fragment>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} />
+        <script is:inline define:vars={{ ga4Id }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', ga4Id, { anonymize_ip: true });
+        </script>
+      </Fragment>
+    )}
+  </head>
+  <body class="grain">
+    <a href="#main" class="sr-only-focusable z-[200] left-4 top-4 rounded-full bg-primary px-5 py-3 text-on-primary">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    <Footer />
+    <MobileBar />
+    <script>
+      import '@/scripts/enhance';
+    </script>
+  </body>
+</html>

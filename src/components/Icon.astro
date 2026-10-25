@@ -1,0 +1,40 @@
+---
+/** Inline Lucide icon (build-time SVG, no icon font, no runtime JS). */
+import phone from 'lucide-static/icons/phone.svg?raw';
+import messageCircle from 'lucide-static/icons/message-circle.svg?raw';
+import arrowRight from 'lucide-static/icons/arrow-right.svg?raw';
+import arrowUpRight from 'lucide-static/icons/arrow-up-right.svg?raw';
+import mapPin from 'lucide-static/icons/map-pin.svg?raw';
+import clock from 'lucide-static/icons/clock.svg?raw';
+import mail from 'lucide-static/icons/mail.svg?raw';
+import menu from 'lucide-static/icons/menu.svg?raw';
+import x from 'lucide-static/icons/x.svg?raw';
+import calendar from 'lucide-static/icons/calendar.svg?raw';
+import plus from 'lucide-static/icons/plus.svg?raw';
+import navigation from 'lucide-static/icons/navigation.svg?raw';
+import check from 'lucide-static/icons/check.svg?raw';
+import building from 'lucide-static/icons/building-2.svg?raw';
+import languages from 'lucide-static/icons/languages.svg?raw';
+import stethoscope from 'lucide-static/icons/stethoscope.svg?raw';
+import info from 'lucide-static/icons/info.svg?raw';
+import alert from 'lucide-static/icons/triangle-alert.svg?raw';
+import fileText from 'lucide-static/icons/file-text.svg?raw';
+
+const icons = {
+  phone, whatsapp: messageCircle, 'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight,
+  'map-pin': mapPin, clock, mail, menu, x, calendar, plus, navigation, check, building,
+  languages, stethoscope, info, alert, 'file-text': fileText,
+};
+export type IconName = keyof typeof icons;
+
+interface Props { name: IconName; class?: string; size?: number; strokeWidth?: number }
+const { name, class: cls = '', size = 20, strokeWidth = 1.6 } = Astro.props;
+
+const svg = icons[name]
+  .replace(/<!--.*?-->/s, '')
+  .replace(/class="[^"]*"/, `class="${cls}" aria-hidden="true" focusable="false"`)
+  .replace(/width="24"/, `width="${size}"`)
+  .replace(/height="24"/, `height="${size}"`)
+  .replace(/stroke-width="2"/, `stroke-width="${strokeWidth}"`);
+---
+<Fragment set:html={svg} />

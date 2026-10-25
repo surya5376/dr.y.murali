@@ -1,0 +1,7 @@
+---
+/** Dev/preview-only marker for copy that still needs the doctor's approval. */
+import { REVIEW_MODE } from '@/lib/env';
+interface Props { label?: string }
+const { label = 'Draft copy · needs approval' } = Astro.props;
+---
+{REVIEW_MODE && <span class="pending-chip ml-2">{label}</span>}

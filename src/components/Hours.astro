@@ -1,0 +1,25 @@
+---
+import { site } from '@/data/site';
+import Pending from './Pending.astro';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const hours = site.clinic.hours;
+const fmt = (t: string) => {
+  const [h, m] = t.split(':').map(Number);
+  const suffix = h >= 12 ? 'pm' : 'am';
+  return `${((h + 11) % 12) + 1}${m ? `:${String(m).padStart(2, '0')}` : ''} ${suffix}`;
+};
+---
+<Pending value={hours} label="TODO_HOURS">
+  <table class:list={['w-full text-left', compact ? 'text-sm' : '']}>
+    <caption class="sr-only">Consultation hours</caption>
+    <tbody>
+      {hours.map((h) => (
+        <tr class="border-b border-current/15 last:border-0">
+          <th scope="row" class="py-2 pr-4 font-normal">{h.days}</th>
+          <td class="py-2 tabular-nums">{fmt(h.open)} – {fmt(h.close)}{h.note && <span class="block text-xs opacity-80">{h.note}</span>}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</Pending>

@@ -1,0 +1,49 @@
+---
+/**
+ * Responsive photo from src/assets/photos/<file>. Outputs AVIF + WebP with
+ * srcset and explicit width/height. Pending photos show a small chip in
+ * dev/preview only.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { REVIEW_MODE } from '@/lib/env';
+import { isPending } from '@/lib/pending';
+
+interface Props {
+  file: string;
+  alt: string;
+  pending?: boolean;
+  widths: number[];
+  sizes: string;
+  priority?: boolean;
+  class?: string;
+  imgClass?: string;
+}
+const { file, alt, pending = false, widths, sizes, priority = false, class: cls = '', imgClass = '' } = Astro.props;
+
+const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/*.{jpg,jpeg,png,webp}', { eager: true });
+const src = images[`/src/assets/photos/${file}`]?.default;
+if (!src) throw new Error(`Photo not found: src/assets/photos/${file}`);
+// Alt text that is still a TODO is replaced by an empty (decorative) alt in production.
+const safeAlt = isPending(alt) ? '' : alt;
+---
+<div class:list={['photo', cls]}>
+  <Picture
+    src={src}
+    alt={safeAlt}
+    formats={['avif', 'webp']}
+    widths={widths}
+    sizes={sizes}
+    priority={priority}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? 'sync' : 'async'}
+    class={imgClass}
+    quality={72}
+  />
+  {(pending || isPending(alt)) && REVIEW_MODE && <span class="pending-chip photo-chip">Photo pending · {file}</span>}
+</div>
+
+<style>
+  .photo { position: relative; }
+  .photo-chip { position: absolute; left: 0.75rem; bottom: 0.75rem; z-index: 2; }
+</style>
