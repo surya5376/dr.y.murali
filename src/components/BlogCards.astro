@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import SectionHeading from './SectionHeading.astro';
+import PostCard from './PostCard.astro';
+import Icon from './Icon.astro';
+
+interface Props { index: string; posts: CollectionEntry<'blog'>[] }
+const { index, posts } = Astro.props;
+---
+<section class="section-y" aria-labelledby="education-title">
+  <div class="container-x">
+    <SectionHeading index={index} eyebrow="Patient education" title="Plain-language guides to lung health" id="education-title" />
+    <ul class="mt-14 grid gap-4 md:mt-20 md:grid-cols-3">
+      {posts.map((post, i) => (
+        <li class="reveal" style={`--i:${i}`}><PostCard post={post} /></li>
+      ))}
+    </ul>
+    <div class="mt-10 reveal">
+      <a href="/blog" class="inline-flex items-center gap-2 font-semibold text-primary link-underline">All articles <Icon name="arrow-right" size={18} class="arrow" /></a>
+    </div>
+  </div>
+</section>

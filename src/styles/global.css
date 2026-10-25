@@ -178,6 +178,9 @@
   }
 }
 
+/* Divider between two same-coloured sections: sits in their shared padding */
+.section-divider { position: relative; margin-block: calc(var(--space-section) * -0.5); }
+
 /* ── Grain overlay (4%) ──────────────────────────────────────────────────── */
 .grain::after {
   content: "";

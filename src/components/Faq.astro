@@ -1,0 +1,71 @@
+---
+/**
+ * FAQ accordion built on native <details name="faq"> (exclusive accordion).
+ * Zero JavaScript; keyboard and screen-reader accessible by default.
+ */
+import { site } from '@/data/site';
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+
+interface Props { index: string }
+const { index } = Astro.props;
+const { items, draft } = site.faq;
+---
+<section class="section-y" aria-labelledby="faq-title">
+  <div class="container-x grid-12 gap-y-12">
+    <div class="col-span-12">
+      <SectionHeading index={index} eyebrow="Questions" title="Frequently asked questions" id="faq-title" draft={draft} />
+    </div>
+    <div class="col-span-12 md:col-span-9 md:col-start-4">
+      {items.map((item, i) => (
+        <details name="faq" class="faq reveal" style={`--i:${i % 4}`} open={i === 0}>
+          <summary>
+            <span class="faq__q">{item.q}</span>
+            <span class="faq__icon" aria-hidden="true"><Icon name="plus" size={18} /></span>
+          </summary>
+          <div class="faq__a"><p>{item.a}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq { border-top: 1px solid var(--color-line); interpolate-size: allow-keywords; }
+  .faq:last-child { border-bottom: 1px solid var(--color-line); }
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq__q { font-family: var(--font-serif); font-size: var(--text-xl); line-height: 1.35; color: var(--color-primary-strong); }
+  .faq summary:hover .faq__q { color: var(--color-primary); }
+  .faq__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 50%;
+    color: var(--color-primary);
+    transition: transform var(--dur-med) var(--ease-out-expo), background-color var(--dur-med);
+  }
+  .faq[open] .faq__icon { transform: rotate(45deg); background: var(--color-section); }
+  .faq__a { padding: 0 3.5rem 1.75rem 0; color: var(--color-ink-muted); max-width: 62ch; }
+  @media (max-width: 47.99rem) { .faq__a { padding-right: 0; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .faq::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition: block-size 420ms var(--ease-out-expo), content-visibility 420ms allow-discrete;
+    }
+    .faq[open]::details-content { block-size: auto; }
+  }
+</style>

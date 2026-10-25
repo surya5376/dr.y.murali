@@ -4,12 +4,43 @@ import Hero from '@/components/Hero.astro';
 import TrustStrip from '@/components/TrustStrip.astro';
 import AboutShort from '@/components/AboutShort.astro';
 import ConditionsGrid from '@/components/ConditionsGrid.astro';
+import VisitSteps from '@/components/VisitSteps.astro';
+import Diagnostics from '@/components/Diagnostics.astro';
+import Pillars from '@/components/Pillars.astro';
+import BlogCards from '@/components/BlogCards.astro';
+import Gallery from '@/components/Gallery.astro';
+import Faq from '@/components/Faq.astro';
+import BookingBand from '@/components/BookingBand.astro';
+import Location from '@/components/Location.astro';
 import BreathLine from '@/components/BreathLine.astro';
+import { site } from '@/data/site';
+import { REVIEW_MODE } from '@/lib/env';
+import { getPublishedPosts } from '@/lib/content';
 import { DEFAULT_TITLE } from '@/lib/seo';
+import { homeSchema } from '@/lib/schema';
+
+const posts = (await getPublishedPosts()).slice(0, 3);
+const showGallery = REVIEW_MODE || site.gallery.some((p) => !p.pending);
+const showBlog = posts.length > 0;
+
+// Section numerals follow the sections actually shown.
+const order = ['about', 'conditions', 'visit', 'diagnostics', 'why', showBlog && 'blog', showGallery && 'gallery', 'faq', 'book', 'location'].filter(Boolean);
+const n = (key: string) => String(order.indexOf(key) + 1).padStart(2, '0');
 ---
-<Base fullTitle={DEFAULT_TITLE}>
+<Base fullTitle={DEFAULT_TITLE} schema={homeSchema()}>
   <Hero />
   <TrustStrip />
-  <AboutShort />
-  <ConditionsGrid />
+  <AboutShort index={n('about')} />
+  <ConditionsGrid index={n('conditions')} />
+  <VisitSteps index={n('visit')} />
+  <div class="section-divider container-x" aria-hidden="true"><BreathLine variant="divider" /></div>
+  <Diagnostics index={n('diagnostics')} />
+  <Pillars index={n('why')} />
+  {showBlog && <BlogCards index={n('blog')} posts={posts} />}
+  {showBlog && showGallery && <div class="section-divider container-x" aria-hidden="true"><BreathLine variant="divider" /></div>}
+  {showGallery && <Gallery index={n('gallery')} />}
+  {(showBlog || showGallery) && <div class="section-divider container-x" aria-hidden="true"><BreathLine variant="divider" /></div>}
+  <Faq index={n('faq')} />
+  <BookingBand index={n('book')} />
+  <Location index={n('location')} />
 </Base>

@@ -1,0 +1,183 @@
+---
+/**
+ * Booking request form. Works without JS (posts to /api/book, which redirects
+ * to /thanks). The script below adds inline validation and async submission.
+ */
+import { site } from '@/data/site';
+import { phoneHref, whatsappHref } from '@/lib/contact';
+import { getConditions } from '@/lib/content';
+import Icon from './Icon.astro';
+
+const conditions = await getConditions();
+const concerns = [...conditions.map(({ entry }) => entry.data.name), 'Long-lasting cough', 'Abnormal chest X-ray or CT', 'Something else'];
+const times = ['Morning', 'Afternoon', 'Evening', 'Any time'];
+---
+<form class="booking-form" action="/api/book" method="post" novalidate data-booking-form>
+  <div class="field">
+    <label for="bf-name">Full name</label>
+    <input id="bf-name" name="name" type="text" autocomplete="name" required maxlength="80" />
+    <p class="field__error" id="bf-name-err" hidden>Please enter your name.</p>
+  </div>
+
+  <div class="field">
+    <label for="bf-phone">Mobile number</label>
+    <input
+      id="bf-phone"
+      name="phone"
+      type="tel"
+      inputmode="tel"
+      autocomplete="tel"
+      required
+      pattern="^(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}$"
+      placeholder="98xxx xxxxx"
+      aria-describedby="bf-phone-hint"
+    />
+    <p class="field__hint" id="bf-phone-hint">10-digit Indian mobile number. The clinic will call or WhatsApp to confirm.</p>
+    <p class="field__error" id="bf-phone-err" hidden>Please enter a valid 10-digit mobile number.</p>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="field">
+      <label for="bf-concern">Main concern</label>
+      <select id="bf-concern" name="concern" required>
+        <option value="" disabled selected>Choose one</option>
+        {concerns.map((c) => <option>{c}</option>)}
+      </select>
+      <p class="field__error" id="bf-concern-err" hidden>Please choose a concern.</p>
+    </div>
+    <div class="field">
+      <label for="bf-time">Preferred time</label>
+      <select id="bf-time" name="preferredTime" required>
+        <option value="" disabled selected>Choose one</option>
+        {times.map((t) => <option>{t}</option>)}
+      </select>
+      <p class="field__error" id="bf-time-err" hidden>Please choose a preferred time.</p>
+    </div>
+  </div>
+
+  <!-- Honeypot: hidden from people, tempting to bots -->
+  <div class="hp" aria-hidden="true">
+    <label for="bf-website">Website</label>
+    <input id="bf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <input type="hidden" name="startedAt" value="" data-started />
+
+  <div class="field field--check">
+    <input id="bf-consent" name="consent" type="checkbox" value="yes" required />
+    <label for="bf-consent">
+      I agree that {site.brand} may contact me by phone or WhatsApp about this request, as described in the{' '}
+      <a href="/privacy">privacy notice</a>.
+    </label>
+    <p class="field__error" id="bf-consent-err" hidden>Please give consent so the clinic can contact you.</p>
+  </div>
+
+  <p class="text-sm text-on-primary-muted">Please do not share detailed medical records here. Bring them to your visit.</p>
+
+  <button type="submit" class="btn btn-light w-full sm:w-auto" data-submit>
+    <span data-label>Request appointment</span> <Icon name="arrow-right" size={18} class="arrow" />
+  </button>
+
+  <div class="form-status" role="status" aria-live="polite" tabindex="-1" data-status hidden></div>
+  <template data-fallback>
+    {phoneHref && <a href={phoneHref} class="underline" data-track="call_click">call the clinic</a>}
+    {phoneHref && whatsappHref && ' or '}
+    {whatsappHref && <a href={whatsappHref} class="underline" data-track="whatsapp_click" target="_blank" rel="noopener">message on WhatsApp</a>}
+  </template>
+</form>
+
+<style>
+  .booking-form { display: grid; gap: 1.25rem; }
+  .field { display: grid; gap: 0.4rem; }
+  .field label { font-size: var(--text-sm); font-weight: 600; color: var(--color-on-primary); }
+  .field input:not([type='checkbox']),
+  .field select {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-line-on-primary);
+    background: rgb(247 244 238 / 0.06);
+    color: var(--color-on-primary);
+    font: inherit;
+    transition: border-color var(--dur-fast), background-color var(--dur-fast);
+  }
+  .field select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 22px) 52%, calc(100% - 16px) 52%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 2.75rem; }
+  .field select option { color: var(--color-ink); background: var(--color-bg); }
+  .field input::placeholder { color: rgb(196 211 204 / 0.7); }
+  .field input:hover, .field select:hover { border-color: rgb(247 244 238 / 0.45); }
+  .field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; border-color: transparent; }
+  .field [aria-invalid='true'] { border-color: #f0b5a8; }
+  .field__hint { font-size: var(--text-xs); color: var(--color-on-primary-muted); }
+  .field__error { font-size: var(--text-sm); color: #ffd2c7; }
+  .field--check { grid-template-columns: 24px 1fr; align-items: start; column-gap: 0.75rem; }
+  .field--check input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--color-accent); }
+  .field--check label { font-weight: 400; color: var(--color-on-primary-muted); }
+  .field--check label a { color: var(--color-on-primary); }
+  .field--check .field__error { grid-column: 2; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .form-status { padding: 1rem 1.25rem; border-radius: var(--radius-md); background: rgb(247 244 238 / 0.08); border: 1px solid var(--color-line-on-primary); }
+  .form-status:focus { outline: none; }
+  .form-status[data-kind='success'] { background: var(--color-bg); color: var(--color-ink); border-color: transparent; }
+  .form-status[data-kind='success'] a { color: var(--color-primary); }
+  [data-submit][disabled] { opacity: 0.7; cursor: progress; }
+</style>
+
+<script>
+  import { track } from '@/scripts/enhance';
+
+  const form = document.querySelector<HTMLFormElement>('[data-booking-form]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const label = submit.querySelector<HTMLElement>('[data-label]')!;
+    const started = form.querySelector<HTMLInputElement>('[data-started]')!;
+    const fallback = form.querySelector<HTMLTemplateElement>('[data-fallback]')!.innerHTML.trim();
+    started.value = String(Date.now());
+
+    const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[required], select[required]'));
+
+    fields.forEach((el) => (el.dataset.describedby = el.getAttribute('aria-describedby') ?? ''));
+    const validate = (el: HTMLInputElement | HTMLSelectElement) => {
+      const err = form.querySelector<HTMLElement>(`#${el.id}-err`);
+      const ok = el.checkValidity();
+      el.setAttribute('aria-invalid', String(!ok));
+      if (err) {
+        err.hidden = ok;
+        const ids = [el.dataset.describedby, ok ? '' : err.id].filter(Boolean).join(' ');
+        if (ids) el.setAttribute('aria-describedby', ids);
+        else el.removeAttribute('aria-describedby');
+      }
+      return ok;
+    };
+    fields.forEach((el) => el.addEventListener('blur', () => el.getAttribute('aria-invalid') && validate(el)));
+    fields.forEach((el) => el.addEventListener('change', () => el.getAttribute('aria-invalid') && validate(el)));
+
+    const show = (kind: 'success' | 'error' | 'info', html: string) => {
+      status.hidden = false;
+      status.dataset.kind = kind;
+      status.innerHTML = html;
+      status.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const invalid = fields.filter((el) => !validate(el));
+      if (invalid.length) { invalid[0].focus(); return; }
+
+      submit.disabled = true;
+      label.textContent = 'Sending…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || 'failed');
+        track('form_submit', { concern: String(new FormData(form).get('concern') ?? '') });
+        form.querySelectorAll('.field, .grid, p.text-sm, [data-submit]').forEach((n) => ((n as HTMLElement).hidden = true));
+        show('success', '<strong>Thank you. Your request has been sent.</strong><br>The clinic will contact you to confirm a time. If your symptoms get worse, call 108 or go to the nearest emergency department.');
+      } catch {
+        show('error', `Sorry, the request could not be sent just now.${fallback ? ` Please ${fallback}.` : ' Please try again in a few minutes.'}`);
+        submit.disabled = false;
+        label.textContent = 'Request appointment';
+      }
+    });
+  }
+</script>

@@ -1,0 +1,58 @@
+---
+import { site } from '@/data/site';
+import Photo from './Photo.astro';
+import SectionHeading from './SectionHeading.astro';
+
+interface Props { index: string }
+const { index } = Astro.props;
+const photos = site.gallery;
+---
+<section class="section-y" aria-labelledby="gallery-title">
+  <div class="container-x">
+    <SectionHeading index={index} eyebrow="The clinic" title="A quiet place to talk about your breathing" id="gallery-title" />
+  </div>
+  <ul class="gallery container-x mt-14 md:mt-20" aria-label="Clinic photos" tabindex="0">
+    {photos.map((p, i) => (
+      <li class="gallery__item reveal" style={`--i:${i}`}>
+        <Photo
+          file={p.file}
+          alt={p.alt}
+          pending={p.pending}
+          widths={[400, 640, 960]}
+          sizes={i === 0 ? '(min-width: 1024px) 600px, 85vw' : '(min-width: 1024px) 300px, 85vw'}
+          class="h-full overflow-hidden rounded-[var(--radius-lg)] bg-section"
+          imgClass="h-full w-full object-cover"
+        />
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  /* Mobile: horizontal swipe with snap. Desktop: asymmetric grid. */
+  .gallery {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 82%;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+  }
+  .gallery::-webkit-scrollbar { display: none; }
+  .gallery__item { scroll-snap-align: start; aspect-ratio: 4 / 3; }
+  @media (min-width: 48rem) { .gallery { grid-auto-columns: 46%; } }
+  @media (min-width: 64rem) {
+    .gallery {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: 220px;
+      gap: 1rem;
+      overflow: visible;
+    }
+    .gallery__item { aspect-ratio: auto; }
+    .gallery__item:first-child { grid-column: span 2; grid-row: span 2; }
+  }
+</style>

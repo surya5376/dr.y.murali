@@ -6,10 +6,12 @@ import SectionHeading from './SectionHeading.astro';
 import Pending from './Pending.astro';
 
 const { doctor, photos } = site;
+interface Props { index: string }
+const { index } = Astro.props;
 ---
 <section class="section-y" aria-labelledby="about-title">
   <div class="container-x">
-    <SectionHeading index="01" eyebrow="About the doctor" title={`${doctor.displayName}, ${doctor.role}`} id="about-title" />
+    <SectionHeading index={index} eyebrow="About the doctor" title={`${doctor.displayName}, ${doctor.role}`} id="about-title" />
 
     <div class="grid-12 mt-14 gap-y-12 md:mt-20">
       <div class="col-span-12 md:col-span-5 lg:col-span-4 reveal">

@@ -1,0 +1,38 @@
+---
+import { site } from '@/data/site';
+import SectionHeading from './SectionHeading.astro';
+
+interface Props { index: string }
+const { index } = Astro.props;
+const { items, draft } = site.pillars;
+---
+<section class="section-y bg-section" aria-labelledby="why-title">
+  <div class="container-x">
+    <SectionHeading index={index} eyebrow="Why this clinic" title="What you can expect from every visit" id="why-title" draft={draft} />
+    <ul class="mt-14 grid gap-10 md:mt-20 md:grid-cols-3 md:gap-8">
+      {items.map((p, i) => (
+        <li class="pillar reveal" style={`--i:${i}`}>
+          <h3 class="text-2xl text-primary-strong">{p.title}</h3>
+          <p class="mt-3 text-ink-muted">{p.body}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .pillar {
+    position: relative;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-line-strong);
+  }
+  .pillar::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 32px;
+    height: 1px;
+    background: var(--color-primary);
+  }
+</style>

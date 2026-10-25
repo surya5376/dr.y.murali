@@ -5,10 +5,12 @@ import SectionHeading from './SectionHeading.astro';
 import { REVIEW_MODE } from '@/lib/env';
 
 const conditions = await getConditions();
+interface Props { index: string }
+const { index } = Astro.props;
 ---
 <section id="conditions" class="section-y bg-section" aria-labelledby="conditions-title">
   <div class="container-x">
-    <SectionHeading index="02" eyebrow="Conditions we treat" title="Common lung and breathing problems" id="conditions-title" />
+    <SectionHeading index={index} eyebrow="Conditions we treat" title="Common lung and breathing problems" id="conditions-title" />
     <ul class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 md:mt-20">
       {conditions.map(({ entry, published }, i) => {
         const Tag = published ? 'a' : 'div';

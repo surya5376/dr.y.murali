@@ -90,7 +90,7 @@ document.querySelectorAll<HTMLElement>('[data-lazy-map]').forEach((frame) => {
 if (!CSS.supports('animation-timeline: view()')) {
   const steps = document.querySelectorAll<HTMLElement>('[data-step]');
   const io = new IntersectionObserver((entries) => {
-    for (const entry of entries) entry.target.classList.toggle('is-active', entry.isIntersecting);
-  }, { rootMargin: '-40% 0px -40% 0px' });
+    for (const entry of entries) if (entry.isIntersecting) entry.target.classList.add('is-active');
+  }, { rootMargin: '-35% 0px -45% 0px' });
   steps.forEach((s) => io.observe(s));
 }
