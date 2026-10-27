@@ -9,7 +9,7 @@ booking form endpoint (`/api/book`).
 
 ## 1. Local setup
 
-Requirements: **Node.js 22.12+** and npm.
+Requirements: **Node.js 22.12+** and npm..
 
 ```bash
 npm install
