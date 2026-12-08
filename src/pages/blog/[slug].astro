@@ -28,7 +28,7 @@ const conditions = (await getConditions()).filter((c) => c.published && d.relate
   schema={[
     breadcrumbSchema([{ name: 'Blog', path: '/blog' }, { name: d.title, path }]),
     articleSchema({ title: d.title, description: d.description, path, published: d.publishDate, updated: d.updatedDate }),
-    physicianSchema(),
+    await physicianSchema(),
   ]}
 >
   <PageHeader title={d.title} crumbs={[{ name: 'Blog', path: '/blog' }, { name: d.title, path }]}>

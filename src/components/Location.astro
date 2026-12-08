@@ -1,18 +1,19 @@
 ---
 import { site } from '@/data/site';
 import { addressLines, directionsHref, mapEmbedSrc, phoneHref } from '@/lib/contact';
+import { has, showRow } from '@/lib/pending';
 import SectionHeading from './SectionHeading.astro';
 import Hours from './Hours.astro';
 import Pending from './Pending.astro';
 import Icon from './Icon.astro';
 
-interface Props { index: string; headingLevel?: 'h2' | 'h1' }
+interface Props { index: string }
 const { index } = Astro.props;
 const { clinic } = site;
 ---
 <section class="section-y" aria-labelledby="location-title">
   <div class="container-x">
-    <SectionHeading index={index} eyebrow="Location and hours" title={`${clinic.hospital}, ${clinic.address.locality}`} id="location-title" />
+    <SectionHeading index={index} eyebrow={has(clinic.hours) ? 'Location and hours' : 'Location'} title={`${clinic.hospital}, ${clinic.address.locality}`} id="location-title" />
 
     <div class="grid-12 mt-14 gap-y-10 md:mt-20">
       <div class="col-span-12 md:col-span-5 lg:col-span-4 space-y-10">
@@ -21,7 +22,6 @@ const { clinic } = site;
           <address class="mt-3 not-italic text-lg leading-relaxed text-primary-strong">
             {addressLines().map((l) => <Fragment>{l}<br /></Fragment>)}
           </address>
-          <Pending value={clinic.address.postalCode}><span></span></Pending>
           <Pending value={clinic.directionsNote}><p class="mt-3 text-ink-muted">{clinic.directionsNote}</p></Pending>
           <div class="mt-6 flex flex-wrap gap-3">
             <a href={directionsHref} class="btn btn-primary" target="_blank" rel="noopener" data-track="map_directions_click">
@@ -30,10 +30,12 @@ const { clinic } = site;
             {phoneHref && <a href={phoneHref} class="btn btn-ghost" data-track="call_click"><Icon name="phone" size={18} /> Call</a>}
           </div>
         </div>
-        <div class="reveal">
-          <h3 class="eyebrow text-ink-muted">Consultation hours</h3>
-          <div class="mt-3"><Hours /></div>
-        </div>
+        {showRow(clinic.hours) && (
+          <div class="reveal">
+            <h3 class="eyebrow text-ink-muted">Consultation hours</h3>
+            <div class="mt-3"><Hours /></div>
+          </div>
+        )}
         <p class="reveal flex gap-3 border-t border-line pt-5 text-sm text-ink-muted">
           <Icon name="alert" size={18} class="flex-none mt-0.5 text-primary" />
           <span><strong class="font-semibold text-ink">For emergencies, call 108</strong> or go to the nearest emergency department.</span>

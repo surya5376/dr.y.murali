@@ -10,7 +10,7 @@ const { steps, draft } = site.visitSteps;
   <div class="container-x grid-12 gap-y-12">
     <div class="col-span-12 lg:col-span-5">
       <div class="visit__pin">
-        <span class="numeral block text-accent reveal" aria-hidden="true">{index}</span>
+        <span class="numeral block text-accent-strong reveal" aria-hidden="true">{index}</span>
         <p class="eyebrow mt-6 text-ink-muted reveal">How a visit works{draft && <DraftNote />}</p>
         <h2 id="visit-title" class="mt-3 max-w-[14ch] text-4xl text-primary-strong reveal">Four calm steps, from booking to a clear plan.</h2>
       </div>
@@ -43,7 +43,7 @@ const { steps, draft } = site.visitSteps;
     font-family: var(--font-serif);
     font-size: var(--text-3xl);
     line-height: 1.1;
-    color: var(--color-accent);
+    color: var(--color-accent-strong);
     font-variant-numeric: tabular-nums;
   }
   /* Desktop: pinned heading, steps light up on scroll. Mobile stays static. */
@@ -57,7 +57,10 @@ const { steps, draft } = site.visitSteps;
 
     @supports (animation-timeline: view()) {
       .visit__step > * {
-        animation: step-light linear both;
+        /* Longhands on purpose, see Header.astro */
+        animation-name: step-light;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: entry 60% cover 45%;
       }

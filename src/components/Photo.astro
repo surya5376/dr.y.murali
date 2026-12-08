@@ -5,7 +5,7 @@
  * dev/preview only.
  */
 import { Picture } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
+import { photo } from '@/lib/content';
 import { REVIEW_MODE } from '@/lib/env';
 import { isPending } from '@/lib/pending';
 
@@ -21,15 +21,12 @@ interface Props {
 }
 const { file, alt, pending = false, widths, sizes, priority = false, class: cls = '', imgClass = '' } = Astro.props;
 
-const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/*.{jpg,jpeg,png,webp}', { eager: true });
-const src = images[`/src/assets/photos/${file}`]?.default;
-if (!src) throw new Error(`Photo not found: src/assets/photos/${file}`);
 // Alt text that is still a TODO is replaced by an empty (decorative) alt in production.
 const safeAlt = isPending(alt) ? '' : alt;
 ---
 <div class:list={['photo', cls]}>
   <Picture
-    src={src}
+    src={photo(file)}
     alt={safeAlt}
     formats={['avif', 'webp']}
     widths={widths}

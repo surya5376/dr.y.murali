@@ -4,8 +4,8 @@ import icon from '@/assets/brand/icon.png';
 import { site } from '@/data/site';
 import { legalNav } from '@/data/nav';
 import { addressLines, phoneHref, emailHref, directionsHref, mapEmbedSrc, bookHref } from '@/lib/contact';
-import { getConditions } from '@/lib/content';
-import { has } from '@/lib/pending';
+import { getConditions, getPublishedPosts } from '@/lib/content';
+import { has, showRow } from '@/lib/pending';
 import { REVIEW_MODE } from '@/lib/env';
 import Pending from './Pending.astro';
 import Icon from './Icon.astro';
@@ -14,22 +14,22 @@ import BrandIcon, { type BrandName } from './BrandIcon.astro';
 const { clinic, doctor } = site;
 const year = new Date().getFullYear();
 
+const hasPosts = (await getPublishedPosts()).length > 0;
 const quickLinks = [
   { label: 'Home', href: '/' },
   { label: 'About the Doctor', href: '/about' },
   { label: 'Services', href: '/services' },
-  { label: 'Blog', href: '/blog' },
+  ...(hasPosts ? [{ label: 'Blog', href: '/blog' }] : []),
   { label: 'Book Appointment', href: bookHref },
   { label: 'Contact Us', href: '/contact' },
 ];
 
-const conditions = (await getConditions()).map(({ entry, published }) => ({
-  label: entry.data.name,
-  href: published ? `/conditions/${entry.id}` : '/#conditions',
-}));
+const conditions = (await getConditions())
+  .filter((c) => c.published)
+  .map(({ entry }) => ({ label: entry.data.name, href: `/conditions/${entry.id}` }));
 const tests = site.diagnostics
   .filter((d) => d.confirmed)
-  .map((d) => ({ label: 'short' in d ? d.short : d.name, href: `/services#${d.id}` }));
+  .map((d) => ({ label: d.short ?? d.name, href: `/services#${d.id}` }));
 const services = [...conditions, ...tests];
 
 const socialLabels: Record<BrandName, string> = {
@@ -47,27 +47,32 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
     <div class="footer__grid">
       <!-- Brand -->
       <div class="footer__brand">
-        <a href="/" class="brand" aria-label={`${site.brand}, home`}>
+        <a href="/" class="brand">
           <span class="brand__tile">
             <Image src={icon} alt="" width={56} densities={[1, 2]} format="webp" quality={90} />
           </span>
           <span>
             <span class="brand__name">{site.brand}</span>
             <span class="brand__sub">{doctor.displayName} · Pulmonology</span>
+            <span class="sr-only">, home</span>
           </span>
         </a>
         <p class="mt-6 max-w-[40ch] text-lg leading-relaxed text-footer-muted">{site.footerBlurb}</p>
 
         <ul class="footer-contact mt-6">
           <li><Icon name="map-pin" size={18} /><address class="not-italic">{addressLines().join(', ')}</address></li>
-          <li>
-            <Icon name="phone" size={18} />
-            <Pending value={clinic.phone}><a href={phoneHref} data-track="call_click">{clinic.phone}</a></Pending>
-          </li>
-          <li>
-            <Icon name="mail" size={18} />
-            <Pending value={clinic.email}><a href={emailHref}>{clinic.email}</a></Pending>
-          </li>
+          {showRow(clinic.phone) && (
+            <li>
+              <Icon name="phone" size={18} />
+              <Pending value={clinic.phone}><a href={phoneHref} data-track="call_click">{clinic.phone}</a></Pending>
+            </li>
+          )}
+          {showRow(clinic.email) && (
+            <li>
+              <Icon name="mail" size={18} />
+              <Pending value={clinic.email}><a href={emailHref}>{clinic.email}</a></Pending>
+            </li>
+          )}
         </ul>
 
         {socials.length > 0 ? (
@@ -128,14 +133,14 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
         {legalNav.map((l, i) => <Fragment>{i > 0 && ' · '}<a href={l.href}>{l.label}</a></Fragment>)}
         {' · '}Content is for general education and does not replace a consultation. For emergencies, call 108.
       </p>
-      {(has(doctor.registration.number) || REVIEW_MODE) && (
+      {showRow(doctor.registration.number) && (
         <p class="mt-2">
           Reg. No.: <Pending value={doctor.registration.number}>{doctor.registration.number}</Pending>
           {' '}<Pending value={doctor.registration.council}>({doctor.registration.council})</Pending>
         </p>
       )}
       <p class="mt-3">
-        Designed and Developed by <a href="https://synapstat.in" target="_blank" rel="noopener" class="credit">Synapstat</a>
+        Designed and Developed by <a href="https://synapstat.in" target="_blank" rel="nofollow noopener" class="credit">Synapstat</a>
       </p>
     </div>
   </div>
@@ -191,7 +196,8 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
   .footer-contact { display: grid; gap: 0.8rem; color: var(--color-footer-muted); }
   .footer-contact li { display: grid; grid-template-columns: 18px 1fr; gap: 0.75rem; align-items: start; justify-items: start; }
   .footer-contact :global(svg) { margin-top: 0.2em; color: var(--color-footer-accent); }
-  .footer-contact a { color: inherit; text-decoration: none; }
+  .footer-contact a { position: relative; color: inherit; text-decoration: none; }
+  .footer-contact a::after { content: ''; position: absolute; inset: 50% 0 auto; height: 44px; transform: translateY(-50%); }
   .footer-contact a:hover { color: var(--color-footer-text); }
 
   .social-btn {
@@ -219,6 +225,10 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
     color: var(--color-footer-muted);
     text-decoration: none;
     transition: color var(--dur-fast);
+  }
+  @media (max-width: 63.99rem), (pointer: coarse) {
+    .footer-links { gap: 0; margin-top: 1rem; }
+    .footer-links a { display: flex; align-items: center; min-height: 44px; }
   }
   .footer-links a:hover { color: var(--color-footer-text); }
 
@@ -270,15 +280,16 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
     min-height: 44px;
     padding: 0.6rem 1.4rem;
     border-radius: var(--radius-full);
-    background: var(--color-call);
+    background: var(--color-call-strong); /* white text: 5.4:1 */
     color: var(--color-white);
     font-size: var(--text-sm);
     font-weight: 600;
     text-decoration: none;
     box-shadow: 0 6px 16px rgb(30 126 224 / 0.3);
-    transition: transform var(--dur-med) var(--ease-out-expo), background-color var(--dur-fast);
+    transition: transform var(--dur-med) var(--ease-out-expo), filter var(--dur-fast);
   }
-  .directions-btn:hover { transform: translateY(-1px); background: var(--color-call-strong); }
+  .directions-btn:hover { transform: translateY(-1px); filter: brightness(0.92); }
+  .directions-btn:active { transform: none; filter: brightness(0.85); }
 
   .footer__bottom {
     padding: 1.75rem 0 2rem;
@@ -287,6 +298,8 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
     font-size: var(--text-sm);
     color: var(--color-footer-muted);
   }
+  /* Keep the last line clear of the back-to-top button */
+  @media (max-width: 47.99rem) { .footer__bottom { padding-bottom: 5rem; } }
   .footer__bottom a { color: inherit; text-underline-offset: 0.2em; }
   .footer__bottom a:hover { color: var(--color-footer-text); }
   .footer__bottom .credit { color: var(--color-footer-accent); font-weight: 600; }

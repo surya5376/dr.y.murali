@@ -12,6 +12,9 @@
  */
 
 export type Hours = { days: string; open: string; close: string; note?: string };
+/** `short` is the footer label; it falls back to `name`. */
+export type Diagnostic = { id: string; name: string; short?: string; summary: string; confirmed: boolean };
+export type GalleryPhoto = { file: string; alt: string; pending: boolean };
 
 export const site = {
   brand: 'UrLungDoctor',
@@ -19,6 +22,18 @@ export const site = {
   locale: 'en-IN',
   /** Shown as a small notice bar. Set to null once the clinic is open. */
   announcement: 'Consultations begin in December 2026.' as string | null,
+  /** Last day to show the notice, 'YYYY-MM-DD' (India time). Builds after this day drop it and print a warning. */
+  announcementUntil: null as string | null,
+
+  seo: {
+    /** Homepage and fallback meta description (120–165 characters). */
+    defaultDescription:
+      'Dr. Y. Murali, pulmonologist at Srikara Hospital, Madeenaguda, Hyderabad. Care for asthma, COPD, cough, sleep apnea and TB. Book a consultation online.',
+  },
+  /** Google Search Console: the `content` value of its HTML meta tag. Not needed if the domain is verified by DNS. */
+  verification: { google: null as string | null },
+  /** Areas patients usually come from (structured data only). */
+  serviceAreas: ['Madeenaguda', 'Miyapur', 'Chanda Nagar', 'Hitec City', 'Gachibowli', 'Hyderabad'],
 
   doctor: {
     displayName: 'Dr. Y. Murali',
@@ -150,7 +165,7 @@ export const site = {
       summary: 'Checking and correcting how inhalers are used, so each dose reaches the lungs.',
       confirmed: false, // TODO_CONFIRM
     },
-  ],
+  ] as Diagnostic[],
 
   /** "How a visit works". DRAFT copy. */
   visitSteps: {
@@ -243,7 +258,7 @@ export const site = {
     { file: 'clinic-3.jpg', alt: 'TODO_ALT_PFT_LAB', pending: true },
     { file: 'clinic-4.jpg', alt: 'TODO_ALT_HOSPITAL_ENTRANCE', pending: true },
     { file: 'clinic-5.jpg', alt: 'TODO_ALT_WAITING_AREA', pending: true },
-  ],
+  ] as GalleryPhoto[],
 
   /** Analytics: set ONE of these to enable. Events are already wired. */
   analytics: {

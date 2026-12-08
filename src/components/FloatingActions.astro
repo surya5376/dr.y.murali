@@ -22,6 +22,7 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
   ([name, url]) => name in socialMeta && has(url),
 );
 ---
+<aside aria-label="Quick actions">
 <ul class="side-strip" aria-label="Quick contact">
   {whatsappHref && (
     <li><a href={whatsappHref} class="side-btn tone-whatsapp" target="_blank" rel="noopener" data-track="whatsapp_click" aria-label="Chat on WhatsApp"><BrandIcon name="whatsapp" size={20} /></a></li>
@@ -38,6 +39,7 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
 <a href="#main" class="to-top" aria-label="Back to top">
   <Icon name="arrow-up" size={20} strokeWidth={2} />
 </a>
+</aside>
 
 <style>
   .side-strip {
@@ -55,14 +57,16 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
   .side-btn {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: var(--side-btn);
+    height: var(--side-btn);
     border-radius: var(--radius-md);
     color: var(--color-white);
     box-shadow: 0 6px 16px rgb(15 26 46 / 0.18);
     transition: transform var(--dur-med) var(--ease-out-expo), filter var(--dur-fast);
   }
   .side-btn:hover { transform: translateX(-3px); filter: brightness(1.08); }
+  .side-btn:active { transform: none; filter: brightness(0.95); }
+  .side-btn:focus-visible, .to-top:focus-visible { border-radius: var(--radius-md); }
   .tone-whatsapp { background: var(--color-whatsapp); }
   .tone-call { background: var(--color-call); }
   .tone-book { background: var(--color-primary); }
@@ -90,9 +94,18 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
   @media (min-width: 48rem) {
     .to-top { right: 1rem; bottom: 1.5rem; }
   }
+  /* Page margin narrower than the strip (see --gutter in tokens.css): dock to the screen edge */
+  @media (min-width: 48rem) and (max-width: 84.99rem) {
+    .side-strip, .to-top { right: 0; }
+    .side-btn, .to-top { border-radius: var(--radius-md) 0 0 var(--radius-md); }
+    .side-btn:hover { transform: none; }
+  }
   @supports (animation-timeline: scroll()) {
     .to-top {
-      animation: to-top-reveal linear both;
+      /* Longhands on purpose, see Header.astro */
+      animation-name: to-top-reveal;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root);
       animation-range: 300px 600px;
     }
