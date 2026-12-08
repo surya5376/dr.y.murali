@@ -9,15 +9,18 @@ booking form endpoint (`/api/book`).
 
 ## 1. Local setup
 
-Requirements: **Node.js 22.12+** and npm.
+Requirements: **Node.js 22.23.4+** (Astro refuses to start on older versions) and npm.
 
 ```bash
 npm install
 npm run dev        # http://localhost:4321 (shows drafts and "pending" markers)
 npm run build      # production build into dist/ and .vercel/output/
-npm run preview    # serve the production build locally
+npm run preview    # serve the production build locally, with vercel.json redirects and headers
 npm run todos      # list every placeholder and draft still waiting on the doctor
 npm run check      # TypeScript and Astro diagnostics
+npm test           # unit tests (booking API, structured data, helpers)
+npm run verify     # checks the production build: placeholders, titles, links, sitemap, CSP
+npm run audit:prod # known vulnerabilities in production dependencies
 ```
 
 > The project folder currently sits inside OneDrive. OneDrive tries to sync `node_modules` (tens of thousands of files), which slows
@@ -31,7 +34,17 @@ npm run check      # TypeScript and Astro diagnostics
 | Vercel **preview** deploys    | shown, with banner  | shown           | no (`noindex`)    |
 | Vercel **production**         | hidden              | hidden          | yes               |
 
-Force review mode on any build with `SHOW_DRAFTS=true`.
+Force review mode on any build with `SHOW_DRAFTS=true`. `npm run verify` is for production builds and fails on review builds.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs check, test, build and verify on every pull request. Dependabot opens weekly update PRs.
+
+### While nothing is approved
+
+- **Blog:** with no approved article, `/blog` is `noindex` and left out of the menu, footer and sitemap.
+- **Conditions:** unapproved conditions appear as plain cards without links. `/conditions` is `noindex` and the menu points to the homepage
+  section until the first one is approved.
+
+Both switch on automatically at the next build after a page is approved.
 
 ---
 
@@ -55,7 +68,23 @@ Force review mode on any build with `SHOW_DRAFTS=true`.
 | Hero headline           | `site.hero`                                              |
 | FAQ                     | `site.faq.items` (also feeds FAQPage schema)             |
 | Map pin coordinates     | `site.clinic.geo` (used in LocalBusiness schema)         |
-| Analytics               | `site.analytics.plausibleDomain` **or** `site.analytics.ga4Id` |
+| Notice and its last day | `site.announcement`, `site.announcementUntil` (`'YYYY-MM-DD'`; later builds hide it and print a warning) |
+| Default description     | `site.seo.defaultDescription` (120–165 characters)       |
+| Areas served            | `site.serviceAreas` (structured data)                    |
+| Search Console tag      | `site.verification.google` (not needed with DNS verification) |
+| Social profiles         | `site.social`                                            |
+| Analytics               | `site.analytics.plausibleDomain` **or** `site.analytics.ga4Id`, plus the CSP change below |
+
+### Analytics and the Content Security Policy
+
+`vercel.json` sends a strict Content Security Policy, so analytics stays blocked until its hosts are added there:
+
+- **Plausible:** add `https://plausible.io` to `script-src`, and add `connect-src 'self' https://plausible.io`.
+- **GA4:** add `https://www.googletagmanager.com` to `script-src` and `img-src`, and add
+  `connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com`. GA4 also uses an
+  inline script: run `npm run build && npm run verify`, which prints the `sha256` to add to `script-src`.
+
+Any change to the inline script in `Base.astro` needs a new hash too; `npm run verify` reports it.
 
 ### Condition pages and blog articles
 
@@ -70,7 +99,7 @@ reviewedOn: 2026-12-01
 ```
 
 To add a blog post, copy an existing file in `src/content/blog/`, change the frontmatter, and write in Markdown. The `description` must be
-120–165 characters (the build will tell you if it is not).
+120–165 characters and a condition's `metaTitle` at most 60 (the build will tell you if not).
 
 ---
 
@@ -85,8 +114,8 @@ Placeholder images live in `src/assets/photos/`. Replace each file **with the sa
 | `clinic-1.jpg` … `clinic-5.jpg` | Gallery       | 1200 × 900 (4:3) |
 
 Then set `pending: false` for that photo in `site.ts`, and for gallery photos write a real `alt` description. AVIF/WebP versions and
-responsive sizes are generated automatically at build time. The gallery section is hidden on the live site until at least one real photo is
-added.
+responsive sizes are generated automatically at build time. The homepage gallery shows only real photos (`pending: false` **and** a real
+`alt`), and is hidden until there is at least one.
 
 Run `node scripts/make-placeholders.mjs` to recreate any missing placeholder (it never overwrites real photos).
 
@@ -105,8 +134,15 @@ The form posts to `/api/book`, which emails the clinic through [Resend](https://
    - `BOOKING_EMAIL_FROM`: e.g. `UrLungDoctor <bookings@urlungdoctor.in>`
 4. Redeploy, then submit a test booking.
 
-Until these are set, the form shows a friendly message asking people to call or WhatsApp. Spam protection: a hidden honeypot field and a
-minimum fill time. Consent is required and checked on the server.
+Until these are set, the form shows a friendly message asking people to call or WhatsApp.
+
+**Protections in `/api/book`:** same-origin requests only, 10 KB limit, every field checked against the lists in `src/lib/booking.ts` (shared
+with the form), required consent, a honeypot field, a minimum fill time, and 5 requests per 10 minutes per IP address. Logs contain status
+codes only, never patient details.
+
+The built-in rate limit is kept in memory per server instance, so also add one in **Vercel → Project → Firewall → Rate limiting**: path
+equals `/api/book`, method `POST`, 5 requests per 10 minutes per IP (or the longest window your plan offers), action *Deny*. Many mobile
+users in India share an IP address, so raise the limit if real patients are blocked.
 
 ---
 
@@ -133,7 +169,7 @@ Every push to `main` deploys to production; every other branch or pull request g
 ## 6. Launch checklist
 
 **Content (from the doctor)**
-- [ ] `npm run todos` shows no TODO placeholders that matter for launch (phone, WhatsApp, email, hours, pincode, registration number)
+- [ ] `npm run todos` shows no launch gaps or placeholders that matter (email, hours, registration number, qualifications, coordinates)
 - [ ] Real portrait and clinic photos added
 - [ ] Hero, philosophy, visit steps, pillars and FAQ copy approved (`draft: false`)
 - [ ] Each condition page and blog article reviewed and set to `status: approved`
@@ -142,9 +178,12 @@ Every push to `main` deploys to production; every other branch or pull request g
 
 **Technical**
 - [ ] Production deploy live on https://urlungdoctor.in, and `www` redirects to the apex domain
+- [ ] `npm run check`, `npm test`, `npm run build` and `npm run verify` pass
 - [ ] Booking form tested end to end: email arrives, consent required, honeypot works
+- [ ] Vercel Firewall rate limit added for `/api/book`
 - [ ] `/404`, `/privacy` and `/disclaimer` load
-- [ ] Analytics configured, and events visible: `booking_click`, `call_click`, `whatsapp_click`, `form_submit`, `map_directions_click`
+- [ ] `/robots.txt`, `/sitemap.xml`, `/llms.txt` and `/manifest.json` load
+- [ ] Analytics configured (including the CSP hosts), and events visible: `booking_click`, `call_click`, `whatsapp_click`, `form_submit`, `map_directions_click`
 
 **Search and sharing**
 - [ ] Google Search Console: verify the domain property (DNS TXT record), then submit `https://urlungdoctor.in/sitemap-index.xml`
@@ -152,7 +191,7 @@ Every push to `main` deploys to production; every other branch or pull request g
       add its URL to `site.social.googleBusinessProfile`
 - [ ] Rich Results Test (search.google.com/test/rich-results) passes for the homepage
 - [ ] OG preview checked by pasting the URL into WhatsApp and the LinkedIn Post Inspector (linkedin.com/post-inspector)
-- [ ] Remove `site.announcement` once consultations have started
+- [ ] Remove `site.announcement` once consultations have started, or set `site.announcementUntil`
 
 ---
 
@@ -169,11 +208,12 @@ src/
   styles/global.css       ← fonts, base styles, motion system
   components/             ← sections and UI pieces
   layouts/                ← Base and Legal layouts
-  lib/                    ← schema (JSON-LD), SEO, content helpers
-  pages/                  ← routes, /api/book, /og/*.png, robots.txt
+  lib/                    ← schema (JSON-LD), SEO, content helpers, booking rules
+  pages/                  ← routes, /api/book, /og/*.png, robots.txt, llms.txt, manifest.json
   scripts/enhance.ts      ← small progressive enhancements (reveals, lazy map, analytics events)
-scripts/                  ← todos report, placeholder and icon generators, screenshots
-vercel.json               ← redirects (www → apex) and security headers
+scripts/                  ← todos report, build verification, local preview, icon generators, screenshots
+tests/                    ← unit tests
+vercel.json               ← redirects (www → apex), sitemap rewrite, security and cache headers
 ```
 
 ## Design and motion notes

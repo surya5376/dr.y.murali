@@ -1,8 +1,7 @@
 ---
 import { site } from '@/data/site';
 import { addressLines } from '@/lib/contact';
-import { has } from '@/lib/pending';
-import { REVIEW_MODE } from '@/lib/env';
+import { has, showRow } from '@/lib/pending';
 import Photo from './Photo.astro';
 import Icon from './Icon.astro';
 import SectionHeading from './SectionHeading.astro';
@@ -50,7 +49,7 @@ const bio = doctor.bio.filter(has);
             <dt>Location</dt>
             <dd>{addressLines().slice(1).join(', ')}</dd>
           </div>
-          {(has(clinic.hours) || REVIEW_MODE) && (
+          {showRow(clinic.hours) && (
             <div>
               <dt>Consultation hours</dt>
               <dd><Hours compact /></dd>

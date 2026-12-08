@@ -5,20 +5,22 @@ import SectionHeading from './SectionHeading.astro';
 import { REVIEW_MODE } from '@/lib/env';
 
 const conditions = await getConditions();
-interface Props { index: string }
+/** With `index`: numbered homepage section. Without: the plain list on /conditions. */
+interface Props { index?: string }
 const { index } = Astro.props;
+const H = index ? 'h3' : 'h2';
 ---
-<section id="conditions" class="section-y bg-section" aria-labelledby="conditions-title">
+<section id="conditions" class="section-y bg-section" aria-labelledby={index ? 'conditions-title' : undefined} aria-label={index ? undefined : 'Conditions'}>
   <div class="container-x">
-    <SectionHeading index={index} eyebrow="Conditions we treat" title="Common lung and breathing problems" id="conditions-title" />
-    <ul class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 md:mt-20">
+    {index && <SectionHeading index={index} eyebrow="Conditions we treat" title="Common lung and breathing problems" id="conditions-title" />}
+    <ul class:list={['grid gap-4 sm:grid-cols-2 lg:grid-cols-3', index && 'mt-14 md:mt-20']}>
       {conditions.map(({ entry, published }, i) => {
         const Tag = published ? 'a' : 'div';
         return (
           <li class="reveal" style={`--i:${i % 3}`}>
-            <Tag href={published ? `/conditions/${entry.id}` : undefined} class="condition-card card-glow">
+            <Tag href={published ? `/conditions/${entry.id}` : undefined} class:list={['condition-card', published && 'card-glow']}>
               <span class="section-index">{String(i + 1).padStart(2, '0')}</span>
-              <h3 class="mt-10 text-2xl text-primary-strong">{entry.data.name}</h3>
+              <H class="mt-10 text-2xl text-primary-strong">{entry.data.name}</H>
               <p class="mt-3 text-ink-muted">{entry.data.summary}</p>
               {published && (
                 <span class="card-cta inline-flex items-center gap-2 text-sm font-semibold text-primary">
@@ -50,5 +52,5 @@ const { index } = Astro.props;
   @media (min-width: 64rem) { .condition-card { padding: 2.5rem 2.25rem 2.75rem; } }
   .card-cta { margin-top: auto; padding-top: 2rem; }
   a.condition-card:hover { border-color: var(--color-line-strong); }
-  a.condition-card:hover h3 { color: var(--color-primary); }
+  a.condition-card:hover :is(h2, h3) { color: var(--color-primary); }
 </style>

@@ -3,6 +3,8 @@ import Base from '@/layouts/Base.astro';
 import PageHeader from '@/components/PageHeader.astro';
 import PostCard from '@/components/PostCard.astro';
 import CtaBand from '@/components/CtaBand.astro';
+import { site } from '@/data/site';
+import { place } from '@/lib/contact';
 import { getPublishedPosts } from '@/lib/content';
 import { breadcrumbSchema } from '@/lib/schema';
 
@@ -10,7 +12,8 @@ const posts = await getPublishedPosts();
 ---
 <Base
   title="Patient education: lung health articles"
-  description="Plain-language articles on cough, asthma, COPD, sleep apnea and lung tests from Dr. Y. Murali, pulmonologist in Madeenaguda, Hyderabad. Read and book."
+  description={`Plain-language articles on cough, asthma, COPD, sleep apnea and lung tests from ${site.doctor.displayName}, pulmonologist in ${place}. Read and book.`}
+  noindex={posts.length === 0}
   schema={[breadcrumbSchema([{ name: 'Blog', path: '/blog' }])]}
 >
   <PageHeader

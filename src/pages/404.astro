@@ -2,9 +2,13 @@
 import Base from '@/layouts/Base.astro';
 import BreathLine from '@/components/BreathLine.astro';
 import Icon from '@/components/Icon.astro';
+import { site } from '@/data/site';
 import { bookHref } from '@/lib/contact';
+import { getConditionsHref } from '@/lib/content';
+
+const conditionsHref = await getConditionsHref();
 ---
-<Base title="Page not found" description="The page you were looking for could not be found. Visit the UrLungDoctor homepage, conditions we treat, or book a consultation in Madeenaguda." noindex>
+<Base title="Page not found" description={`The page you were looking for could not be found. Visit the ${site.brand} homepage, conditions we treat, or book a consultation in ${site.clinic.address.locality}.`} noindex>
   <section class="container-x grid min-h-[80vh] place-items-center py-[calc(var(--header-h)+3rem)] text-center">
     <div>
       <BreathLine variant="hero" class="mx-auto w-40 text-primary" />
@@ -13,7 +17,7 @@ import { bookHref } from '@/lib/contact';
       <p class="mx-auto mt-4 max-w-[36ch] text-lg text-ink-muted">The link may be out of date, or the page may have moved. These may help:</p>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <a href="/" class="btn btn-primary">Go to homepage <Icon name="arrow-right" size={18} class="arrow" /></a>
-        <a href="/#conditions" class="btn btn-ghost">Conditions</a>
+        <a href={conditionsHref} class="btn btn-ghost">Conditions</a>
         <a href={bookHref} class="btn btn-ghost" data-track="booking_click">Book Consultation</a>
       </div>
     </div>

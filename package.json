@@ -6,25 +6,28 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "node scripts/preview.mjs",
     "check": "astro check",
     "todos": "node scripts/todos.mjs",
     "placeholders": "node scripts/make-placeholders.mjs",
     "icons": "node scripts/make-icons.mjs",
-    "shoot": "node scripts/shoot.mjs"
+    "shoot": "node scripts/shoot.mjs",
+    "test": "vitest run",
+    "verify": "node scripts/verify-build.mjs",
+    "audit:prod": "npm audit --omit=dev"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.23.4"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
-    "@astrojs/vercel": "^11.0.16",
+    "@astrojs/vercel": "^11.0.22",
     "@fontsource/fraunces": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.3.8",
+    "astro": "^7.4.14",
     "lucide-static": "^1.61.0",
     "satori": "^0.63.2",
     "sharp": "^0.35.5",
@@ -34,6 +37,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "puppeteer-core": "^25.16.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

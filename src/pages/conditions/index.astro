@@ -1,0 +1,23 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import ConditionsGrid from '@/components/ConditionsGrid.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { site } from '@/data/site';
+import { place } from '@/lib/contact';
+import { getConditions } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/schema';
+
+const crumbs = [{ name: 'Conditions', path: '/conditions' }];
+const hasPublished = (await getConditions()).some((c) => c.published);
+---
+<Base
+  title={`Lung conditions we treat in ${site.clinic.address.city}`}
+  description={`Asthma, COPD, sleep apnea, tuberculosis, lung infections and breathlessness: conditions seen by ${site.doctor.displayName}, pulmonologist in ${place}.`}
+  noindex={!hasPublished}
+  schema={[breadcrumbSchema(crumbs)]}
+>
+  <PageHeader title="Common lung and breathing problems" eyebrow="Conditions we treat" crumbs={crumbs} />
+  <ConditionsGrid />
+  <CtaBand />
+</Base>

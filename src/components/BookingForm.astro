@@ -5,22 +5,20 @@
  */
 import { site } from '@/data/site';
 import { phoneHref, whatsappHref } from '@/lib/contact';
-import { getConditions } from '@/lib/content';
+import { CONCERNS, LIMITS, PHONE_PATTERN, TIMES } from '@/lib/booking';
 import Icon from './Icon.astro';
-
-const conditions = await getConditions();
-const concerns = [...conditions.map(({ entry }) => entry.data.name), 'Long-lasting cough', 'Abnormal chest X-ray or CT', 'Something else'];
-const times = ['Morning', 'Afternoon', 'Evening', 'Any time'];
 ---
-<form class="booking-form" action="/api/book" method="post" novalidate data-booking-form>
+<form class="booking-form" action="/api/book" method="post" data-booking-form>
+  <p class="text-sm text-on-primary-muted">Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>
+
   <div class="field">
-    <label for="bf-name">Full name</label>
-    <input id="bf-name" name="name" type="text" autocomplete="name" required maxlength="80" />
+    <label for="bf-name">Full name <span class="req" aria-hidden="true">*</span></label>
+    <input id="bf-name" name="name" type="text" autocomplete="name" required maxlength={LIMITS.name} />
     <p class="field__error" id="bf-name-err" hidden>Please enter your name.</p>
   </div>
 
   <div class="field">
-    <label for="bf-phone">Mobile number</label>
+    <label for="bf-phone">Mobile number <span class="req" aria-hidden="true">*</span></label>
     <input
       id="bf-phone"
       name="phone"
@@ -28,7 +26,9 @@ const times = ['Morning', 'Afternoon', 'Evening', 'Any time'];
       inputmode="tel"
       autocomplete="tel"
       required
-      pattern="^(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}$"
+      maxlength={LIMITS.phone}
+      pattern={PHONE_PATTERN}
+      title="10-digit Indian mobile number"
       placeholder="98xxx xxxxx"
       aria-describedby="bf-phone-hint"
     />
@@ -38,18 +38,18 @@ const times = ['Morning', 'Afternoon', 'Evening', 'Any time'];
 
   <div class="grid gap-5 sm:grid-cols-2">
     <div class="field">
-      <label for="bf-concern">Main concern</label>
+      <label for="bf-concern">Main concern <span class="req" aria-hidden="true">*</span></label>
       <select id="bf-concern" name="concern" required>
         <option value="" disabled selected>Choose one</option>
-        {concerns.map((c) => <option>{c}</option>)}
+        {CONCERNS.map((c) => <option>{c}</option>)}
       </select>
       <p class="field__error" id="bf-concern-err" hidden>Please choose a concern.</p>
     </div>
     <div class="field">
-      <label for="bf-time">Preferred time</label>
+      <label for="bf-time">Preferred time <span class="req" aria-hidden="true">*</span></label>
       <select id="bf-time" name="preferredTime" required>
         <option value="" disabled selected>Choose one</option>
-        {times.map((t) => <option>{t}</option>)}
+        {TIMES.map((t) => <option>{t}</option>)}
       </select>
       <p class="field__error" id="bf-time-err" hidden>Please choose a preferred time.</p>
     </div>
@@ -61,12 +61,13 @@ const times = ['Morning', 'Afternoon', 'Evening', 'Any time'];
     <input id="bf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
   </div>
   <input type="hidden" name="startedAt" value="" data-started />
+  <input type="hidden" name="sentAt" value="" data-sent />
 
   <div class="field field--check">
     <input id="bf-consent" name="consent" type="checkbox" value="yes" required />
     <label for="bf-consent">
       I agree that {site.brand} may contact me by phone or WhatsApp about this request, as described in the{' '}
-      <a href="/privacy">privacy notice</a>.
+      <a href="/privacy">privacy notice</a>. <span class="req" aria-hidden="true">*</span>
     </label>
     <p class="field__error" id="bf-consent-err" hidden>Please give consent so the clinic can contact you.</p>
   </div>
@@ -77,7 +78,8 @@ const times = ['Morning', 'Afternoon', 'Evening', 'Any time'];
     <span data-label>Request appointment</span> <Icon name="arrow-right" size={18} class="arrow" />
   </button>
 
-  <div class="form-status" role="status" aria-live="polite" tabindex="-1" data-status hidden></div>
+  {/* Announced once, by moving focus here. A live region as well would read it twice. */}
+  <div class="form-status" role="group" tabindex="-1" data-status hidden></div>
   <template data-fallback>
     {phoneHref && <a href={phoneHref} class="underline" data-track="call_click">call the clinic</a>}
     {phoneHref && whatsappHref && ' or '}
@@ -106,11 +108,12 @@ const times = ['Morning', 'Afternoon', 'Evening', 'Any time'];
   .field input::placeholder { color: rgb(196 211 204 / 0.7); }
   .field input:hover, .field select:hover { border-color: rgb(247 244 238 / 0.45); }
   .field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; border-color: transparent; }
-  .field [aria-invalid='true'] { border-color: #f0b5a8; }
+  .field [aria-invalid='true'] { border-color: var(--color-error-on-primary); }
+  .req { color: var(--color-error-on-primary); }
   .field__hint { font-size: var(--text-xs); color: var(--color-on-primary-muted); }
-  .field__error { font-size: var(--text-sm); color: #ffd2c7; }
+  .field__error { font-size: var(--text-sm); color: var(--color-error-on-primary); }
   .field--check { grid-template-columns: 24px 1fr; align-items: start; column-gap: 0.75rem; }
-  .field--check input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--color-accent); }
+  .field--check input { width: 24px; height: 24px; accent-color: var(--color-accent); }
   .field--check label { font-weight: 400; color: var(--color-on-primary-muted); }
   .field--check label a { color: var(--color-on-primary); }
   .field--check .field__error { grid-column: 2; }
@@ -132,6 +135,9 @@ const times = ['Morning', 'Afternoon', 'Evening', 'Any time'];
     const label = submit.querySelector<HTMLElement>('[data-label]')!;
     const started = form.querySelector<HTMLInputElement>('[data-started]')!;
     const fallback = form.querySelector<HTMLTemplateElement>('[data-fallback]')!.innerHTML.trim();
+    const sent = form.querySelector<HTMLInputElement>('[data-sent]')!;
+    // Without JavaScript the browser validates; with it, the messages below do.
+    form.noValidate = true;
     started.value = String(Date.now());
 
     const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[required], select[required]'));
@@ -165,6 +171,7 @@ const times = ['Morning', 'Afternoon', 'Evening', 'Any time'];
       if (invalid.length) { invalid[0].focus(); return; }
 
       submit.disabled = true;
+      sent.value = String(Date.now());
       label.textContent = 'Sending…';
       try {
         const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });

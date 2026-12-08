@@ -7,17 +7,18 @@ import Icon from '@/components/Icon.astro';
 import { site } from '@/data/site';
 import { REVIEW_MODE } from '@/lib/env';
 import { visibleDiagnostics } from '@/lib/diagnostics';
+import { place } from '@/lib/contact';
 import { getConditions } from '@/lib/content';
 import { breadcrumbSchema, physicianSchema } from '@/lib/schema';
 
 const diagnostics = visibleDiagnostics();
 const conditions = await getConditions();
-const { clinic } = site;
+const { clinic, doctor } = site;
 ---
 <Base
-  title="Pulmonology services: consultations and lung tests"
-  description="Pulmonology consultations, spirometry and lung function tests, and chest X-ray review with Dr. Y. Murali at Srikara Hospital, Madeenaguda, Hyderabad. Book online."
-  schema={[breadcrumbSchema([{ name: 'Services', path: '/services' }]), physicianSchema()]}
+  title={`Pulmonology services in ${clinic.address.city}`}
+  description={`Pulmonology consultations, spirometry and lung function tests, and chest X-ray review with ${doctor.displayName} at ${clinic.hospital}, ${place}. Book online.`}
+  schema={[breadcrumbSchema([{ name: 'Services', path: '/services' }]), await physicianSchema()]}
 >
   <PageHeader
     title="Services"
@@ -38,7 +39,7 @@ const { clinic } = site;
       <p class="text-ink-muted">Common reasons to book:</p>
       <ul class="flex flex-wrap gap-2">
         {conditions.map(({ entry, published }) =>
-          published ? <li><a href={`/conditions/${entry.id}`} class="btn btn-ghost">{entry.data.name}</a></li> : <li class="btn btn-ghost pointer-events-none">{entry.data.name}</li>,
+          published ? <li><a href={`/conditions/${entry.id}`} class="btn btn-ghost">{entry.data.name}</a></li> : <li class="inline-flex min-h-12 items-center rounded-full bg-section px-5 text-sm text-primary-strong">{entry.data.name}</li>,
         )}
       </ul>
       <Pending value={clinic.fee} label="TODO_FEE">

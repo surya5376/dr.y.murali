@@ -2,12 +2,14 @@
 import { site } from '@/data/site';
 import { phoneHref } from '@/lib/contact';
 import { REVIEW_MODE } from '@/lib/env';
-import { has } from '@/lib/pending';
+import { has, isPast } from '@/lib/pending';
 import Icon from './Icon.astro';
 import Photo from './Photo.astro';
 import DraftNote from './DraftNote.astro';
 
 const { hero, doctor, clinic, photos } = site;
+const announcementExpired = has(site.announcement) && isPast(site.announcementUntil);
+if (announcementExpired) console.warn(`[site] The announcement expired on ${site.announcementUntil} and is hidden. Update site.announcement.`);
 const trust = [...doctor.qualifications.map((q) => q.degree), clinic.hospital];
 ---
 <section class="hero" aria-labelledby="hero-title">
@@ -39,7 +41,7 @@ const trust = [...doctor.qualifications.map((q) => q.degree), clinic.hospital];
       <ul class="hero-fade trust-line mt-10" style="--d:5" aria-label="Qualifications and affiliation">
         {trust.map((t) => <li>{t}</li>)}
       </ul>
-      {site.announcement && (
+      {has(site.announcement) && !announcementExpired && (
         <p class="hero-fade mt-4 inline-flex items-center gap-2 text-sm text-ink-muted" style="--d:6">
           <Icon name="calendar" size={16} /> {site.announcement}
         </p>
@@ -135,6 +137,7 @@ const trust = [...doctor.qualifications.map((q) => q.degree), clinic.hospital];
   .portrait {
     position: relative;
     width: min(86vw, 440px);
+    max-width: 100%;
     margin-inline: auto;
     aspect-ratio: 4 / 5;
   }

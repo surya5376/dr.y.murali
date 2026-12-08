@@ -6,23 +6,24 @@ import Pending from '@/components/Pending.astro';
 import DraftNote from '@/components/DraftNote.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import { site } from '@/data/site';
-import { has } from '@/lib/pending';
+import { has, showRow } from '@/lib/pending';
 import { REVIEW_MODE } from '@/lib/env';
-import { addressLines } from '@/lib/contact';
-import { breadcrumbSchema, physicianSchema, clinicSchema } from '@/lib/schema';
+import { addressLines, place } from '@/lib/contact';
+import { breadcrumbSchema, physicianRef, physicianSchema, clinicSchema } from '@/lib/schema';
 
 const { doctor, clinic, photos, visitSteps } = site;
 const bio = doctor.bio.filter(has);
 ---
 <Base
   title={`About ${doctor.displayName}, Pulmonologist`}
-  description={`About ${doctor.displayName}, pulmonologist at ${clinic.hospital}, Madeenaguda, Hyderabad: qualifications, approach to care and how consultations work. Book online.`}
-  schema={[breadcrumbSchema([{ name: 'About', path: '/about' }]), physicianSchema(), clinicSchema()]}
+  description={`About ${doctor.displayName}, pulmonologist at ${clinic.hospital}, ${place}: qualifications, approach to care and how consultations work. Book online.`}
+  pageSchema={{ '@type': 'AboutPage', mainEntity: physicianRef }}
+  schema={[breadcrumbSchema([{ name: 'About', path: '/about' }]), await physicianSchema(), await clinicSchema()]}
 >
   <PageHeader
     title={doctor.displayName}
     eyebrow="About the doctor"
-    intro={`${doctor.role} · ${doctor.specialtyLine}. ${doctor.department}, ${clinic.hospital}, ${clinic.address.locality}, Hyderabad.`}
+    intro={`${doctor.role} · ${doctor.specialtyLine}. ${doctor.department}, ${clinic.hospital}, ${place}.`}
     crumbs={[{ name: 'About', path: '/about' }]}
   />
 
@@ -47,50 +48,47 @@ const bio = doctor.bio.filter(has);
       <div class="mt-6 space-y-5 text-lg">
         {bio.length > 0 ? bio.map((p) => <p>{p}</p>) : REVIEW_MODE ? <p><span class="pending-chip">Pending · TODO_DOCTOR_BIO (write with the doctor)</span></p> : (
           <p>
-            {doctor.displayName} is a {doctor.role.toLowerCase()} consulting at {clinic.hospital}, {clinic.address.locality}, Hyderabad,
+            {doctor.displayName} is a {doctor.role.toLowerCase()} consulting at {clinic.hospital}, {place},
             caring for people with breathing and lung conditions.
           </p>
         )}
       </div>
 
       <h2 class="mt-16 text-3xl text-primary-strong">Qualifications</h2>
-      <table class="quals mt-6 w-full text-left">
-        <caption class="sr-only">Qualifications</caption>
-        <thead class="sr-only"><tr><th scope="col">Degree</th><th scope="col">Institution</th><th scope="col">Year</th></tr></thead>
-        <tbody>
-          {doctor.qualifications.map((q) => (
-            <tr>
-              <th scope="row" class="font-semibold text-primary-strong">{q.degree}</th>
-              <td class="text-ink-muted"><Pending value={q.institution}>{q.institution}</Pending></td>
-              <td class="text-ink-muted tabular-nums"><Pending value={q.year}>{q.year}</Pending></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ul class="quals mt-6">
+        {doctor.qualifications.map((q) => (
+          <li>
+            <strong class="font-semibold text-primary-strong">{q.degree}</strong>
+            {showRow(q.institution) && <span class="text-ink-muted"><Pending value={q.institution}>{q.institution}</Pending></span>}
+            {showRow(q.year) && <span class="text-ink-muted tabular-nums"><Pending value={q.year}>{q.year}</Pending></span>}
+          </li>
+        ))}
+      </ul>
       <Pending value={doctor.additionalTraining} label="additionalTraining">
         <ul class="mt-6 list-disc space-y-1 pl-5 text-ink-muted">{doctor.additionalTraining.map((t) => <li>{t}</li>)}</ul>
       </Pending>
 
       <dl class="facts mt-10">
-        <div>
-          <dt>Registration</dt>
-          <dd>
-            <Pending value={doctor.registration.number}>{doctor.registration.number}</Pending>{' '}
-            <Pending value={doctor.registration.council}>, {doctor.registration.council}</Pending>
-          </dd>
-        </div>
+        {showRow(doctor.registration.number) && (
+          <div>
+            <dt>Registration</dt>
+            <dd>
+              <Pending value={doctor.registration.number}>{doctor.registration.number}</Pending><Pending value={doctor.registration.council}>, {doctor.registration.council}</Pending>
+            </dd>
+          </div>
+        )}
         <div><dt>Hospital</dt><dd>{clinic.hospital}, {clinic.address.locality}</dd></div>
         <div><dt>Department</dt><dd>{doctor.department}</dd></div>
         <div><dt>Location</dt><dd>{addressLines().slice(1).join(', ')}</dd></div>
-        {(has(doctor.languages) || REVIEW_MODE) && (
+        {showRow(doctor.languages) && (
           <div><dt>Languages</dt><dd><Pending value={doctor.languages} label="languages">{doctor.languages.join(', ')}</Pending></dd></div>
         )}
-        {(doctor.yearsOfPractice || REVIEW_MODE) && (
+        {showRow(doctor.yearsOfPractice) && (
           <div><dt>In practice</dt><dd><Pending value={doctor.yearsOfPractice} label="yearsOfPractice">{doctor.yearsOfPractice}+ years</Pending></dd></div>
         )}
       </dl>
 
-      {(has(doctor.experience) || REVIEW_MODE) && (
+      {showRow(doctor.experience) && (
         <Fragment>
           <h2 class="mt-16 text-3xl text-primary-strong">Experience</h2>
           <Pending value={doctor.experience} label="experience">
@@ -120,7 +118,7 @@ const bio = doctor.bio.filter(has);
       <ol class="mt-6 grid gap-6 sm:grid-cols-2">
         {visitSteps.steps.map((s, i) => (
           <li class="reveal" style={`--i:${i}`}>
-            <span class="font-serif text-2xl text-accent">{String(i + 1).padStart(2, '0')}</span>
+            <span class="font-serif text-2xl text-accent-strong">{String(i + 1).padStart(2, '0')}</span>
             <h3 class="mt-1 text-xl font-semibold font-sans text-primary-strong">{s.title}</h3>
             <p class="mt-1 text-ink-muted">{s.body}</p>
           </li>
@@ -134,9 +132,9 @@ const bio = doctor.bio.filter(has);
 
 <style>
   :global(.about-portrait) { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 200px 200px var(--radius-lg) var(--radius-lg); background: var(--color-section); }
-  .quals tr { border-top: 1px solid var(--color-line); }
-  .quals tr:last-child { border-bottom: 1px solid var(--color-line); }
-  .quals th, .quals td { padding: 1rem 1rem 1rem 0; vertical-align: baseline; }
+  .quals li { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }
+  .quals li:last-child { border-bottom: 1px solid var(--color-line); }
+  .quals li > :nth-child(2) { flex: 1; }
   .facts { display: grid; gap: 0; }
   .facts > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 0.9rem 0; border-top: 1px solid var(--color-line); }
   .facts > div:last-child { border-bottom: 1px solid var(--color-line); }

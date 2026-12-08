@@ -16,7 +16,7 @@ const conditions = defineCollection({
     /** Short name for cards and breadcrumbs */
     name: z.string(),
     summary: z.string(),
-    metaTitle: z.string(),
+    metaTitle: z.string().max(60),
     metaDescription: z.string().min(120).max(165),
     keywordCluster: z.array(z.string()),
     relatedServices: z.array(z.string()).default([]),
