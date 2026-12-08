@@ -10,6 +10,7 @@ booking form endpoint (`/api/book`).
 ## 1. Local setup
 
 Requirements: **Node.js 22.23.4+** (Astro refuses to start on older versions) and npm.
+Requirements: **Node.js 22.12+** and npm..
 
 ```bash
 npm install
