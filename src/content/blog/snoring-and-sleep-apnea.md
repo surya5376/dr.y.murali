@@ -4,7 +4,7 @@ description: "Loud snoring is common, but pauses in breathing and daytime sleepi
 publishDate: 2026-11-01
 tags: ["sleep apnea", "snoring", "sleep study"]
 relatedConditions: ["sleep-apnea"]
-status: draft
+status: approved
 ---
 
 Snoring is very common and is often harmless. But for some people, loud snoring is a sign of **obstructive sleep apnea (OSA)**, a condition in which the upper airway repeatedly narrows or closes during sleep. Each episode briefly lowers oxygen levels and disturbs sleep, often without the person realising it.

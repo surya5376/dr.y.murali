@@ -96,16 +96,16 @@ const times = ['Morning', 'Afternoon', 'Evening', 'Any time'];
     padding: 0.75rem 1rem;
     border-radius: var(--radius-md);
     border: 1px solid var(--color-line-on-primary);
-    background: rgb(247 244 238 / 0.06);
+    background: rgb(255 255 255 / 0.07);
     color: var(--color-on-primary);
     font: inherit;
     transition: border-color var(--dur-fast), background-color var(--dur-fast);
   }
   .field select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 22px) 52%, calc(100% - 16px) 52%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 2.75rem; }
   .field select option { color: var(--color-ink); background: var(--color-bg); }
-  .field input::placeholder { color: rgb(196 211 204 / 0.7); }
-  .field input:hover, .field select:hover { border-color: rgb(247 244 238 / 0.45); }
-  .field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; border-color: transparent; }
+  .field input::placeholder { color: rgb(199 217 238 / 0.7); }
+  .field input:hover, .field select:hover { border-color: rgb(255 255 255 / 0.45); }
+  .field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--color-on-primary); outline-offset: 1px; border-color: transparent; }
   .field [aria-invalid='true'] { border-color: #f0b5a8; }
   .field__hint { font-size: var(--text-xs); color: var(--color-on-primary-muted); }
   .field__error { font-size: var(--text-sm); color: #ffd2c7; }
@@ -115,7 +115,7 @@ const times = ['Morning', 'Afternoon', 'Evening', 'Any time'];
   .field--check label a { color: var(--color-on-primary); }
   .field--check .field__error { grid-column: 2; }
   .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-  .form-status { padding: 1rem 1.25rem; border-radius: var(--radius-md); background: rgb(247 244 238 / 0.08); border: 1px solid var(--color-line-on-primary); }
+  .form-status { padding: 1rem 1.25rem; border-radius: var(--radius-md); background: rgb(255 255 255 / 0.08); border: 1px solid var(--color-line-on-primary); }
   .form-status:focus { outline: none; }
   .form-status[data-kind='success'] { background: var(--color-bg); color: var(--color-ink); border-color: transparent; }
   .form-status[data-kind='success'] a { color: var(--color-primary); }

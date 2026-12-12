@@ -5,36 +5,40 @@ import SectionHeading from './SectionHeading.astro';
 import Hours from './Hours.astro';
 import Pending from './Pending.astro';
 import Icon from './Icon.astro';
+import { has } from '@/lib/pending';
+import { REVIEW_MODE } from '@/lib/env';
 
-interface Props { index: string; headingLevel?: 'h2' | 'h1' }
-const { index } = Astro.props;
+interface Props { chapter?: string; headingLevel?: 'h2' | 'h1' }
+const { chapter } = Astro.props;
 const { clinic } = site;
 ---
-<section class="section-y" aria-labelledby="location-title">
+<section id="location" class="section-y" aria-labelledby="location-title" data-chapter>
   <div class="container-x">
-    <SectionHeading index={index} eyebrow="Location and hours" title={`${clinic.hospital}, ${clinic.address.locality}`} id="location-title" />
+    <SectionHeading chapter={chapter} eyebrow={site.story.chapters.location.eyebrow} title={`${clinic.hospital}, ${clinic.address.locality}`} lead={site.story.chapters.location.lead} id="location-title" draft={site.story.draft} align="center-mobile" />
 
-    <div class="grid-12 mt-14 gap-y-10 md:mt-20">
-      <div class="col-span-12 md:col-span-5 lg:col-span-4 space-y-10">
+    <div class="grid-12 mt-8 gap-y-8 md:mt-14">
+      <div class="col-span-12 md:col-span-5 lg:col-span-4 space-y-8 text-center md:text-left">
         <div class="reveal">
-          <h3 class="eyebrow text-ink-muted">Address</h3>
+          <h3 class="eyebrow text-primary">Address</h3>
           <address class="mt-3 not-italic text-lg leading-relaxed text-primary-strong">
             {addressLines().map((l) => <Fragment>{l}<br /></Fragment>)}
           </address>
           <Pending value={clinic.address.postalCode}><span></span></Pending>
           <Pending value={clinic.directionsNote}><p class="mt-3 text-ink-muted">{clinic.directionsNote}</p></Pending>
-          <div class="mt-6 flex flex-wrap gap-3">
+          <div class="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
             <a href={directionsHref} class="btn btn-primary" target="_blank" rel="noopener" data-track="map_directions_click">
               <Icon name="navigation" size={18} /> Get directions
             </a>
             {phoneHref && <a href={phoneHref} class="btn btn-ghost" data-track="call_click"><Icon name="phone" size={18} /> Call</a>}
           </div>
         </div>
-        <div class="reveal">
-          <h3 class="eyebrow text-ink-muted">Consultation hours</h3>
-          <div class="mt-3"><Hours /></div>
-        </div>
-        <p class="reveal flex gap-3 border-t border-line pt-5 text-sm text-ink-muted">
+        {(has(clinic.hours) || REVIEW_MODE) && (
+          <div class="reveal">
+            <h3 class="eyebrow text-primary">Consultation hours</h3>
+            <div class="mx-auto mt-3 max-w-xs md:mx-0 md:max-w-none"><Hours /></div>
+          </div>
+        )}
+        <p class="reveal flex justify-center gap-3 border-t border-line pt-5 text-left text-sm text-ink-muted md:justify-start">
           <Icon name="alert" size={18} class="flex-none mt-0.5 text-primary" />
           <span><strong class="font-semibold text-ink">For emergencies, call 108</strong> or go to the nearest emergency department.</span>
         </p>
@@ -44,7 +48,7 @@ const { clinic } = site;
         <div class="map" data-lazy-map={mapEmbedSrc} data-title={`Map showing ${clinic.hospital}, ${clinic.address.locality}`}>
           <div class="map__placeholder">
             <Icon name="map-pin" size={28} class="text-primary" />
-            <p class="font-serif text-xl text-primary-strong">{clinic.hospital}</p>
+            <p class="text-xl font-bold text-primary-strong">{clinic.hospital}</p>
             <p class="text-sm text-ink-muted">{clinic.address.street}, {clinic.address.locality}</p>
             <button type="button" class="btn btn-ghost mt-2">Load map</button>
           </div>
@@ -64,8 +68,8 @@ const { clinic } = site;
     border-radius: var(--radius-xl);
     border: 1px solid var(--color-line);
     background:
-      repeating-linear-gradient(0deg, transparent 0 39px, rgb(15 61 62 / 0.05) 39px 40px),
-      repeating-linear-gradient(90deg, transparent 0 39px, rgb(15 61 62 / 0.05) 39px 40px),
+      repeating-linear-gradient(0deg, transparent 0 39px, rgb(11 92 173 / 0.06) 39px 40px),
+      repeating-linear-gradient(90deg, transparent 0 39px, rgb(11 92 173 / 0.06) 39px 40px),
       var(--color-section);
   }
   @media (min-width: 64rem) { .map { aspect-ratio: 16 / 11; } }

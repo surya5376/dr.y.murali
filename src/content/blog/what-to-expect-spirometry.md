@@ -4,7 +4,7 @@ description: "A plain guide to spirometry and pulmonary function tests: why they
 publishDate: 2026-11-08
 tags: ["spirometry", "PFT", "asthma", "COPD"]
 relatedConditions: ["asthma", "copd", "breathlessness"]
-status: draft
+status: approved
 ---
 
 Spirometry is one of the most useful tests in lung medicine. It is quick, it does not involve needles, and it gives the doctor objective numbers about how well your lungs move air. Here is what to expect.

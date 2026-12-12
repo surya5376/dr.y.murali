@@ -7,23 +7,26 @@
   /* Remove Tailwind's default palette so only brand tokens exist. */
   --color-*: initial;
 
-  /* Brand palette */
-  --color-primary: #0f3d3e; /* deep teal */
-  --color-bg: #f7f4ee; /* ivory */
-  --color-section: #dce6df; /* soft sage */
-  --color-accent: #c9a97a; /* warm sand, decorative only on light backgrounds (contrast) */
-  --color-ink: #16201f; /* body text */
+  /* Brand palette: taken from the logo (lung blue → lung green, navy wordmark) */
+  --color-primary: #0b5cad; /* logo blue, 6.7:1 with white */
+  --color-bg: #ffffff; /* clean clinical white */
+  --color-section: #f1f6fc; /* faint blue tint for alternating sections */
+  --color-accent: #12a37a; /* logo green, decorative only (icons, dots, gradients) */
+  --color-accent-strong: #0a7656; /* green for text, 5.4:1 on white */
+  --color-ink: #0f1b2d; /* body text */
 
   /* Derived */
-  --color-ink-muted: #48524f; /* 7.4:1 on bg, 6.0:1 on section */
-  --color-primary-strong: #0a2c2d;
-  --color-on-primary: #f7f4ee;
-  --color-on-primary-muted: #c4d3cc; /* 8.2:1 on primary */
-  --color-surface: #fbfaf6; /* cards on ivory */
-  --color-line: rgb(22 32 31 / 0.14); /* hairlines */
-  --color-line-strong: rgb(22 32 31 / 0.28);
-  --color-line-on-primary: rgb(247 244 238 / 0.2);
-  --color-focus: #0f3d3e;
+  --color-ink-muted: #4b5a6b; /* 7.0:1 on bg, 6.5:1 on section */
+  --color-primary-strong: #0a2540; /* navy, headings */
+  --color-primary-soft: #e6f0fb; /* icon tiles, chips */
+  --color-accent-soft: #e3f6ef;
+  --color-on-primary: #ffffff;
+  --color-on-primary-muted: #c7d9ee; /* 11:1 on navy */
+  --color-surface: #ffffff; /* cards */
+  --color-line: rgb(15 27 45 / 0.1); /* hairlines */
+  --color-line-strong: rgb(15 27 45 / 0.2);
+  --color-line-on-primary: rgb(255 255 255 / 0.18);
+  --color-focus: #0b5cad;
   --color-error: #9b2c1f; /* 6.6:1 on bg */
   --color-success: #1d5b3a;
   --color-pending: #8a4b00; /* dev-only "content pending" chips */
@@ -47,8 +50,8 @@
   --color-youtube: #e62117;
   --color-map-bg: #e8edf3;
 
-  /* Typography: two families, two weights each (see global.css @font-face) */
-  --font-serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  /* Typography: Inter throughout; display = bold, tight-tracked headings */
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Fluid type scale (375px → 1200px) */
@@ -68,14 +71,14 @@
   --text-3xl--line-height: 1.15;
   --text-4xl: clamp(1.875rem, 1.6rem + 1.2vw, 2.75rem);
   --text-4xl--line-height: 1.1;
-  --text-display: clamp(2.125rem, 1.7rem + 1.85vw, 3.5rem);
-  --text-display--line-height: 1.06;
+  --text-display: clamp(2.25rem, 1.6rem + 2.8vw, 4rem);
+  --text-display--line-height: 1.05;
   --text-numeral: clamp(2.75rem, 2.1rem + 2.75vw, 4.75rem);
   --text-numeral--line-height: 1;
 
   --font-weight-normal: 400;
-  --font-weight-medium: 500; /* serif second weight */
-  --font-weight-semibold: 600; /* sans second weight */
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700; /* headings */
 
   /* Layout */
   --breakpoint-sm: 40rem;
@@ -106,6 +109,13 @@
   --dur-med: 320ms;
   --stagger: 80ms;
   --breath-cycle: 6s;
+
+  /* Brand gradients and elevation */
+  --grad-brand: linear-gradient(135deg, #1e7ee0 0%, #12a37a 100%);
+  --grad-navy: linear-gradient(135deg, #0a2540 0%, #0b3f78 100%);
+  --shadow-sm: 0 1px 2px rgb(15 27 45 / 0.06), 0 2px 8px -2px rgb(15 27 45 / 0.06);
+  --shadow-md: 0 2px 4px rgb(15 27 45 / 0.04), 0 12px 32px -8px rgb(15 27 45 / 0.12);
+  --shadow-lg: 0 4px 8px rgb(15 27 45 / 0.04), 0 30px 60px -20px rgb(11 63 120 / 0.28);
 }
 
 @media (max-width: 47.99rem) {

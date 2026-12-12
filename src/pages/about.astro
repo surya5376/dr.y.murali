@@ -111,7 +111,7 @@ const bio = doctor.bio.filter(has);
         {doctor.philosophy.lines.map((line, i) => (
           <li class="approach reveal" style={`--i:${i}`}>
             <span class="section-index">{String(i + 1).padStart(2, '0')}</span>
-            <p class="font-serif text-2xl text-primary-strong">{line}</p>
+            <p class="font-display text-2xl text-primary-strong">{line}</p>
           </li>
         ))}
       </ol>
@@ -120,7 +120,7 @@ const bio = doctor.bio.filter(has);
       <ol class="mt-6 grid gap-6 sm:grid-cols-2">
         {visitSteps.steps.map((s, i) => (
           <li class="reveal" style={`--i:${i}`}>
-            <span class="font-serif text-2xl text-accent">{String(i + 1).padStart(2, '0')}</span>
+            <span class="font-display text-2xl text-accent">{String(i + 1).padStart(2, '0')}</span>
             <h3 class="mt-1 text-xl font-semibold font-sans text-primary-strong">{s.title}</h3>
             <p class="mt-1 text-ink-muted">{s.body}</p>
           </li>
@@ -137,10 +137,19 @@ const bio = doctor.bio.filter(has);
   .quals tr { border-top: 1px solid var(--color-line); }
   .quals tr:last-child { border-bottom: 1px solid var(--color-line); }
   .quals th, .quals td { padding: 1rem 1rem 1rem 0; vertical-align: baseline; }
+  /* Phones: stack each qualification (degree, then institution · year) so the table never exceeds the screen */
+  @media (max-width: 39.99rem) {
+    .quals, .quals tbody, .quals tr { display: block; }
+    .quals tr { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; padding: 0.9rem 0; }
+    .quals th { flex-basis: 100%; }
+    .quals th, .quals td { padding: 0; min-width: 0; }
+  }
   .facts { display: grid; gap: 0; }
   .facts > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 0.9rem 0; border-top: 1px solid var(--color-line); }
   .facts > div:last-child { border-bottom: 1px solid var(--color-line); }
   .facts dt { font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .facts dd { min-width: 0; }
+  @media (max-width: 39.99rem) { .facts > div { grid-template-columns: 7.5rem 1fr; gap: 0.75rem; } }
   .approach { display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline; padding: 1.25rem 0; border-top: 1px solid var(--color-line); }
   .approach:last-child { border-bottom: 1px solid var(--color-line); }
 </style>

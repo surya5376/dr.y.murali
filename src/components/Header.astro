@@ -76,7 +76,8 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
   .site-header__bg {
     position: absolute;
     inset: 0;
-    background: rgb(247 244 238 / 0.88);
+    background: rgb(255 255 255 / 0.9);
+    box-shadow: 0 1px 0 var(--color-line), 0 8px 24px -16px rgb(15 27 45 / 0.25);
     backdrop-filter: blur(14px) saturate(1.1);
     -webkit-backdrop-filter: blur(14px) saturate(1.1);
     opacity: 0;
@@ -88,7 +89,7 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
     position: absolute;
     inset: auto 0 0;
     height: 1px;
-    background: var(--color-line-strong);
+    background: var(--color-line);
     transition: transform var(--dur-med) var(--ease-out-expo);
   }
   .site-header__bar {
@@ -143,20 +144,21 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
   /* Logo artwork is 1200×350 (≈3.43:1) */
   :global(.logo__img) { display: block; width: auto; height: 52px; }
   @media (min-width: 48rem) {
-    .logo :global(.logo__img) { height: 72px; }
+    .logo :global(.logo__img) { height: 64px; }
   }
 
   .nav-link {
     display: inline-block;
-    padding: 0.6rem 0.9rem;
+    padding: 0.55rem 1rem;
     font-size: var(--text-sm);
+    font-weight: 600;
     text-decoration: none;
-    color: var(--color-ink);
+    color: var(--color-ink-muted);
     border-radius: var(--radius-full);
     transition: background-color var(--dur-fast), color var(--dur-fast);
   }
-  .nav-link:hover { background: rgb(15 61 62 / 0.06); color: var(--color-primary); }
-  .nav-link[aria-current='page'] { color: var(--color-primary); box-shadow: inset 0 -1px 0 var(--color-accent); border-radius: 0; }
+  .nav-link:hover { background: var(--color-section); color: var(--color-primary-strong); }
+  .nav-link[aria-current='page'] { color: var(--color-primary); background: var(--color-primary-soft); }
 
   .menu-btn {
     display: inline-grid;
@@ -166,7 +168,7 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
     border-radius: var(--radius-full);
     color: var(--color-primary);
     border: 1px solid var(--color-line);
-    background: rgb(247 244 238 / 0.6);
+    background: var(--color-surface);
     cursor: pointer;
   }
   @media (min-width: 64rem) {
@@ -193,10 +195,12 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
     align-items: baseline;
     gap: 1rem;
     padding: 1.1rem 0;
-    font-family: var(--font-serif);
+    font-family: var(--font-display);
     font-size: var(--text-2xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
     text-decoration: none;
-    color: var(--color-primary);
+    color: var(--color-primary-strong);
   }
   @media (prefers-reduced-motion: no-preference) {
     .menu-sheet {

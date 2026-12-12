@@ -86,11 +86,25 @@ document.querySelectorAll<HTMLElement>('[data-lazy-map]').forEach((frame) => {
   frame.querySelector('button')?.addEventListener('click', load);
 });
 
-/* Visit steps fallback: light up steps where scroll-driven animations are unsupported */
-if (!CSS.supports('animation-timeline: view()')) {
-  const steps = document.querySelectorAll<HTMLElement>('[data-step]');
-  const io = new IntersectionObserver((entries) => {
-    for (const entry of entries) if (entry.isIntersecting) entry.target.classList.add('is-active');
-  }, { rootMargin: '-35% 0px -45% 0px' });
-  steps.forEach((s) => io.observe(s));
+/* Story rail (homepage): show after the hero, highlight the chapter in view */
+const rail = document.querySelector<HTMLElement>('[data-story-rail]');
+if (rail) {
+  const links = new Map(
+    [...rail.querySelectorAll<HTMLAnchorElement>('[data-rail-link]')].map((a) => [a.dataset.railLink!, a]),
+  );
+  const setCurrent = (id: string) => {
+    links.forEach((a, key) => (key === id ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
+  };
+  // A chapter is "current" when it crosses the middle band of the viewport.
+  const chapterIo = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting && links.has(e.target.id)) setCurrent(e.target.id);
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll<HTMLElement>('[data-chapter]').forEach((s) => chapterIo.observe(s));
+
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    new IntersectionObserver(([e]) => rail.classList.toggle('is-visible', !e.isIntersecting), { rootMargin: '-50% 0px 0px 0px' }).observe(hero);
+  } else {
+    rail.classList.add('is-visible');
+  }
 }

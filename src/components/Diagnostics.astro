@@ -4,14 +4,14 @@ import { REVIEW_MODE } from '@/lib/env';
 import SectionHeading from './SectionHeading.astro';
 import Icon from './Icon.astro';
 
-interface Props { index: string }
-const { index } = Astro.props;
+interface Props { chapter?: string }
+const { chapter } = Astro.props;
 const items = visibleDiagnostics();
 ---
 <section class="section-y" aria-labelledby="diagnostics-title">
   <div class="container-x">
-    <SectionHeading index={index} eyebrow="Diagnostics and procedures" title="Tests that answer a clear question" id="diagnostics-title" />
-    <div class="grid-12 mt-14 md:mt-20">
+    <SectionHeading chapter={chapter} eyebrow="Diagnostics and procedures" title="Tests that answer a clear question" id="diagnostics-title" />
+    <div class="grid-12 mt-8 md:mt-14">
       <ul class="col-span-12 md:col-span-9 md:col-start-4">
         {items.map((d, i) => (
           <li class="diag reveal" style={`--i:${i % 4}`}>

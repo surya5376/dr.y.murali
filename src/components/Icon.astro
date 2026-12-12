@@ -1,7 +1,7 @@
 ---
 /** Inline Lucide icon (build-time SVG, no icon font, no runtime JS). */
 import phone from 'lucide-static/icons/phone.svg?raw';
-import messageCircle from 'lucide-static/icons/message-circle.svg?raw';
+import { siWhatsapp } from 'simple-icons';
 import arrowRight from 'lucide-static/icons/arrow-right.svg?raw';
 import arrowUpRight from 'lucide-static/icons/arrow-up-right.svg?raw';
 import mapPin from 'lucide-static/icons/map-pin.svg?raw';
@@ -21,18 +21,51 @@ import alert from 'lucide-static/icons/triangle-alert.svg?raw';
 import fileText from 'lucide-static/icons/file-text.svg?raw';
 import chevronRight from 'lucide-static/icons/chevron-right.svg?raw';
 import arrowUp from 'lucide-static/icons/arrow-up.svg?raw';
+import windIcon from 'lucide-static/icons/wind.svg?raw';
+import moonIcon from 'lucide-static/icons/moon.svg?raw';
+import shieldPlusIcon from 'lucide-static/icons/shield-plus.svg?raw';
+import thermometerIcon from 'lucide-static/icons/thermometer.svg?raw';
+import activityIcon from 'lucide-static/icons/activity.svg?raw';
+import heartPulseIcon from 'lucide-static/icons/heart-pulse.svg?raw';
+import microscopeIcon from 'lucide-static/icons/microscope.svg?raw';
+import clipboardCheckIcon from 'lucide-static/icons/clipboard-check.svg?raw';
+import messageHeartIcon from 'lucide-static/icons/message-circle-heart.svg?raw';
+import rupeeIcon from 'lucide-static/icons/badge-indian-rupee.svg?raw';
+import graduationIcon from 'lucide-static/icons/graduation-cap.svg?raw';
+import hospitalIcon from 'lucide-static/icons/hospital.svg?raw';
+import circleCheckIcon from 'lucide-static/icons/circle-check.svg?raw';
+import sparklesIcon from 'lucide-static/icons/sparkles.svg?raw';
+import calendarCheckIcon from 'lucide-static/icons/calendar-check.svg?raw';
 
 const icons = {
-  phone, whatsapp: messageCircle, 'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight,
+  phone, whatsapp: '', 'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight,
   'map-pin': mapPin, clock, mail, menu, x, calendar, plus, navigation, check, building,
   languages, stethoscope, info, alert, 'file-text': fileText, 'chevron-right': chevronRight, 'arrow-up': arrowUp,
+  'wind': windIcon,
+  'moon': moonIcon,
+  'shield-plus': shieldPlusIcon,
+  'thermometer': thermometerIcon,
+  'activity': activityIcon,
+  'heart-pulse': heartPulseIcon,
+  'microscope': microscopeIcon,
+  'clipboard-check': clipboardCheckIcon,
+  'message-heart': messageHeartIcon,
+  'rupee': rupeeIcon,
+  'graduation': graduationIcon,
+  'hospital': hospitalIcon,
+  'circle-check': circleCheckIcon,
+  'sparkles': sparklesIcon,
+  'calendar-check': calendarCheckIcon,
 };
 export type IconName = keyof typeof icons;
 
 interface Props { name: IconName; class?: string; size?: number; strokeWidth?: number }
 const { name, class: cls = '', size = 20, strokeWidth = 1.6 } = Astro.props;
 
-const svg = icons[name]
+// WhatsApp uses the official brand mark (filled), not a Lucide outline.
+const svg = name === 'whatsapp'
+  ? `<svg class="${cls}" aria-hidden="true" focusable="false" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="${siWhatsapp.path}"/></svg>`
+  : icons[name]
   .replace(/<!--.*?-->/s, '')
   .replace(/class="[^"]*"/, `class="${cls}" aria-hidden="true" focusable="false"`)
   .replace(/width="24"/, `width="${size}"`)

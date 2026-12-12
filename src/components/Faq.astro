@@ -7,16 +7,21 @@ import { site } from '@/data/site';
 import SectionHeading from './SectionHeading.astro';
 import Icon from './Icon.astro';
 
-interface Props { index: string }
-const { index } = Astro.props;
+interface Props { chapter?: string }
+const { chapter } = Astro.props;
 const { items, draft } = site.faq;
+const copy = site.story.chapters.faq;
 ---
-<section class="section-y" aria-labelledby="faq-title">
-  <div class="container-x grid-12 gap-y-12">
-    <div class="col-span-12">
-      <SectionHeading index={index} eyebrow="Questions" title="Frequently asked questions" id="faq-title" draft={draft} />
+<section id="faq" class="section-y" aria-labelledby="faq-title" data-chapter>
+  <div class="container-x grid-12 gap-y-10">
+    <div class="col-span-12 lg:col-span-4">
+      <div class="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+        <SectionHeading chapter={chapter} eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} id="faq-title" draft={draft || site.story.draft}>
+          <a href="#book" class="btn btn-ghost mt-6 reveal" style="--i:3" data-track="booking_click">Ask a question <Icon name="arrow-right" size={18} class="arrow" /></a>
+        </SectionHeading>
+      </div>
     </div>
-    <div class="col-span-12 md:col-span-9 md:col-start-4">
+    <div class="faq-list col-span-12 lg:col-span-7 lg:col-start-6">
       {items.map((item, i) => (
         <details name="faq" class="faq reveal" style={`--i:${i % 4}`} open={i === 0}>
           <summary>
@@ -31,34 +36,41 @@ const { items, draft } = site.faq;
 </section>
 
 <style>
-  .faq { border-top: 1px solid var(--color-line); interpolate-size: allow-keywords; }
-  .faq:last-child { border-bottom: 1px solid var(--color-line); }
+  .faq-list { display: grid; gap: 0.75rem; align-content: start; }
+  .faq {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    interpolate-size: allow-keywords;
+    transition: border-color var(--dur-med), box-shadow var(--dur-med);
+  }
+  .faq[open] { border-color: rgb(11 92 173 / 0.25); box-shadow: var(--shadow-md); }
   .faq summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
-    padding: 1.5rem 0;
+    gap: 1.25rem;
+    padding: 1.15rem 1.25rem 1.15rem 1.5rem;
     cursor: pointer;
     list-style: none;
   }
   .faq summary::-webkit-details-marker { display: none; }
-  .faq__q { font-family: var(--font-serif); font-size: var(--text-xl); line-height: 1.35; color: var(--color-primary-strong); }
+  .faq__q { font-size: var(--text-lg); font-weight: 600; line-height: 1.4; color: var(--color-primary-strong); }
   .faq summary:hover .faq__q { color: var(--color-primary); }
   .faq__icon {
     flex: none;
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--color-line-strong);
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
+    background: var(--color-primary-soft);
     color: var(--color-primary);
-    transition: transform var(--dur-med) var(--ease-out-expo), background-color var(--dur-med);
+    transition: transform var(--dur-med) var(--ease-out-expo), background-color var(--dur-med), color var(--dur-med);
   }
-  .faq[open] .faq__icon { transform: rotate(45deg); background: var(--color-section); }
-  .faq__a { padding: 0 3.5rem 1.75rem 0; color: var(--color-ink-muted); max-width: 62ch; }
-  @media (max-width: 47.99rem) { .faq__a { padding-right: 0; } }
+  .faq[open] .faq__icon { transform: rotate(45deg); background: var(--color-primary); color: var(--color-white); }
+  .faq__a { padding: 0 4rem 1.4rem 1.5rem; color: var(--color-ink-muted); max-width: 66ch; }
+  @media (max-width: 47.99rem) { .faq__a { padding-right: 1.25rem; } }
 
   @media (prefers-reduced-motion: no-preference) {
     .faq::details-content {

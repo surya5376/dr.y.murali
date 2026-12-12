@@ -2,6 +2,7 @@
 import Base from '@/layouts/Base.astro';
 import Hero from '@/components/Hero.astro';
 import TrustStrip from '@/components/TrustStrip.astro';
+import Symptoms from '@/components/Symptoms.astro';
 import AboutShort from '@/components/AboutShort.astro';
 import ConditionsGrid from '@/components/ConditionsGrid.astro';
 import VisitSteps from '@/components/VisitSteps.astro';
@@ -9,21 +10,26 @@ import Pillars from '@/components/Pillars.astro';
 import Faq from '@/components/Faq.astro';
 import BookingBand from '@/components/BookingBand.astro';
 import Location from '@/components/Location.astro';
+import StoryRail from '@/components/StoryRail.astro';
 import { DEFAULT_TITLE } from '@/lib/seo';
 import { homeSchema } from '@/lib/schema';
+import { site } from '@/data/site';
 
-// Section numerals follow the order below.
-const order = ['about', 'conditions', 'visit', 'why', 'faq', 'book', 'location'];
+// The homepage reads as the patient's story: each section is a numbered chapter,
+// in the order of site.story.rail (symptoms → doctor → visit → cause → promise → questions → book → find us).
+const order: string[] = site.story.rail.map((c) => c.id);
 const n = (key: string) => String(order.indexOf(key) + 1).padStart(2, '0');
 ---
 <Base fullTitle={DEFAULT_TITLE} schema={homeSchema()}>
+  <StoryRail />
   <Hero />
   <TrustStrip />
-  <AboutShort index={n('about')} />
-  <ConditionsGrid index={n('conditions')} />
-  <VisitSteps index={n('visit')} />
-  <Pillars index={n('why')} />
-  <Faq index={n('faq')} />
-  <BookingBand index={n('book')} />
-  <Location index={n('location')} />
+  <Symptoms chapter={n('symptoms')} />
+  <AboutShort chapter={n('about')} />
+  <VisitSteps chapter={n('visit')} />
+  <ConditionsGrid chapter={n('conditions')} />
+  <Pillars chapter={n('why')} />
+  <Faq chapter={n('faq')} />
+  <BookingBand chapter={n('book')} />
+  <Location chapter={n('location')} />
 </Base>

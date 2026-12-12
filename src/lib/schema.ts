@@ -63,7 +63,10 @@ export function clinicSchema() {
       : null,
     areaServed: ['Madeenaguda', 'Miyapur', 'Chanda Nagar', 'Hitec City', 'Gachibowli', 'Hyderabad'].map((name) => ({ '@type': 'Place', name })),
     employee: { '@id': PHYSICIAN_ID },
-    sameAs: has(site.social.googleBusinessProfile) ? [site.social.googleBusinessProfile] : null,
+    sameAs: (() => {
+      const links = Object.values(site.social).filter((u): u is string => has(u));
+      return links.length ? links : null;
+    })(),
   });
 }
 

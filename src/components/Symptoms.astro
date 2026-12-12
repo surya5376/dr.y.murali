@@ -1,0 +1,133 @@
+---
+/**
+ * Chapter 1 of the homepage story: symptoms in the patient's own words.
+ * Each card links to a published article or condition page; links to pages
+ * that are still drafts are left out in production.
+ */
+import { site } from '@/data/site';
+import { getConditions, getPublishedPosts } from '@/lib/content';
+import SectionHeading from './SectionHeading.astro';
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props { chapter?: string }
+const { chapter } = Astro.props;
+const { draft, chapters, symptoms, bridge } = site.story;
+const copy = chapters.symptoms;
+
+const conditions = await getConditions();
+const posts = await getPublishedPosts();
+
+const items = symptoms.map((s) => {
+  let href: string | undefined;
+  let linkLabel = 'Read more';
+  if ('href' in s) {
+    const slug = s.href.replace(/^\/blog\//, '');
+    if (posts.some((p) => p.id === slug)) { href = s.href; linkLabel = 'Read the guide'; }
+  } else if ('condition' in s) {
+    const c = conditions.find((x) => x.entry.id === s.condition);
+    if (c?.published) { href = `/conditions/${c.entry.id}`; linkLabel = `About ${c.entry.data.name.toLowerCase()}`; }
+  }
+  return { ...s, icon: s.icon as IconName, href, linkLabel };
+});
+---
+<section id="symptoms" class="section-y symptoms" aria-labelledby="symptoms-title" data-chapter>
+  <div class="container-x">
+    <SectionHeading chapter={chapter} eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} id="symptoms-title" draft={draft} align="center" />
+
+    <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 md:mt-14 md:gap-5">
+      {items.map((s, i) => (
+        <li class="reveal" style={`--i:${i % 3}`}>
+          <article class="symptom">
+            <blockquote class="bubble">
+              <span class="bubble__icon"><Icon name={s.icon} size={20} /></span>
+              <p>{s.quote}</p>
+            </blockquote>
+            <p class="mt-5 text-ink-muted">{s.body}</p>
+            {s.href && (
+              <a href={s.href} class="symptom__link">
+                {s.linkLabel} <Icon name="arrow-right" size={16} class="arrow" />
+              </a>
+            )}
+          </article>
+        </li>
+      ))}
+    </ul>
+
+    <div class="bridge reveal">
+      <p class="bridge__text">{bridge}</p>
+      <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#book" class="btn btn-primary" data-track="booking_click">Book a consultation <Icon name="arrow-right" size={18} class="arrow" /></a>
+        <a href="#visit" class="btn btn-ghost">See what a visit looks like</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .symptoms { background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-section) 100%); }
+  .symptom {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-sm);
+  }
+  /* Speech bubble holding the patient's words */
+  .bubble {
+    position: relative;
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    padding: 1rem 1.1rem;
+    border-radius: 18px 18px 18px 4px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-strong);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+  .bubble p::before { content: '\201C'; }
+  .bubble p::after { content: '\201D'; }
+  .bubble__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--color-white);
+    color: var(--color-primary);
+  }
+  li:nth-child(even) .bubble { background: var(--color-accent-soft); }
+  li:nth-child(even) .bubble__icon { color: var(--color-accent-strong); }
+  .symptom__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 1.25rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+  .symptom__link:hover { text-decoration: underline; }
+
+  .bridge {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+    text-align: center;
+  }
+  .bridge__text {
+    max-width: 30ch;
+    margin-inline: auto;
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--color-primary-strong);
+  }
+</style>

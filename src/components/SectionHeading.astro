@@ -1,27 +1,59 @@
 ---
-/** Large section numeral + eyebrow + serif title. Asymmetric by default. */
+/**
+ * Pill eyebrow + bold title + optional lead paragraph.
+ * On the homepage each section is a numbered "chapter" of the patient's story.
+ */
 import DraftNote from './DraftNote.astro';
 interface Props {
-  index: string;
+  /** Chapter number shown in the pill, e.g. "01" (homepage story only). */
+  chapter?: string;
   eyebrow: string;
   title: string;
+  /** Short patient-voiced line under the title. */
+  lead?: string;
   id: string;
   draft?: boolean;
   tone?: 'light' | 'dark';
+  /** 'center-mobile': centred on phones, left-aligned from tablet up. */
+  align?: 'left' | 'center' | 'center-mobile';
 }
-const { index, eyebrow, title, id, draft = false, tone = 'light' } = Astro.props;
+const { chapter, eyebrow, title, lead, id, draft = false, tone = 'light', align = 'left' } = Astro.props;
+const dark = tone === 'dark';
 ---
-<div class="section-heading grid-12 items-end gap-y-6">
-  <div class="col-span-12 md:col-span-3 reveal">
-    <span class:list={['numeral block', tone === 'dark' ? 'text-accent/80' : 'text-section-num']} aria-hidden="true">{index}</span>
-  </div>
-  <div class="col-span-12 md:col-span-9 reveal" style="--i:1">
-    <p class:list={['eyebrow', tone === 'dark' ? 'text-on-primary-muted' : 'text-ink-muted']}>{eyebrow}{draft && <DraftNote />}</p>
-    <h2 id={id} class:list={['mt-3 text-4xl max-w-[20ch]', tone === 'dark' ? 'text-on-primary' : 'text-primary-strong']}>{title}</h2>
-    <slot />
-  </div>
+<div class:list={['section-heading', align === 'center' && 'section-heading--center', align === 'center-mobile' && 'section-heading--center-mobile']}>
+  <p class:list={['pill reveal', dark && 'pill--dark']}>
+    {chapter && <span class="chapter-num"><span class="sr-only">Chapter </span>{chapter}</span>}
+    {eyebrow}{draft && <DraftNote />}
+  </p>
+  <h2 id={id} class:list={['mt-4 text-4xl reveal', dark ? 'text-on-primary' : 'text-primary-strong']} style="--i:1">{title}</h2>
+  {lead && <p class:list={['lead mt-4 text-lg reveal', dark ? 'text-on-primary-muted' : 'text-ink-muted']} style="--i:2">{lead}</p>}
+  <slot />
 </div>
 
 <style>
-  .text-section-num { color: var(--color-accent); }
+  .section-heading { max-width: 44rem; }
+  .section-heading h2 { max-width: 22ch; }
+  .lead { max-width: 40rem; }
+  .section-heading--center { margin-inline: auto; text-align: center; }
+  .section-heading--center h2, .section-heading--center .lead { margin-inline: auto; }
+  @media (max-width: 47.99rem) {
+    .section-heading--center-mobile { margin-inline: auto; text-align: center; }
+    .section-heading--center-mobile h2, .section-heading--center-mobile .lead { margin-inline: auto; }
+  }
+  .pill--dark { background: rgb(255 255 255 / 0.1); color: var(--color-on-primary); }
+  .chapter-num {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    margin-left: -0.4rem;
+    padding-inline: 0.35rem;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-size: 0.7rem;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill--dark .chapter-num { background: var(--color-white); color: var(--color-primary-strong); }
 </style>

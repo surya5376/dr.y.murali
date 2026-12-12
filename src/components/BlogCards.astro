@@ -4,13 +4,13 @@ import SectionHeading from './SectionHeading.astro';
 import PostCard from './PostCard.astro';
 import Icon from './Icon.astro';
 
-interface Props { index: string; posts: CollectionEntry<'blog'>[] }
-const { index, posts } = Astro.props;
+interface Props { chapter?: string; posts: CollectionEntry<'blog'>[] }
+const { chapter, posts } = Astro.props;
 ---
 <section class="section-y" aria-labelledby="education-title">
   <div class="container-x">
-    <SectionHeading index={index} eyebrow="Patient education" title="Plain-language guides to lung health" id="education-title" />
-    <ul class="mt-14 grid gap-4 md:mt-20 md:grid-cols-3">
+    <SectionHeading chapter={chapter} eyebrow="Patient education" title="Plain-language guides to lung health" id="education-title" />
+    <ul class="mt-8 grid gap-4 md:mt-14 md:grid-cols-3">
       {posts.map((post, i) => (
         <li class="reveal" style={`--i:${i}`}><PostCard post={post} /></li>
       ))}

@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import icon from '@/assets/brand/icon.png';
 import { site } from '@/data/site';
 import { legalNav } from '@/data/nav';
-import { addressLines, phoneHref, emailHref, directionsHref, mapEmbedSrc, bookHref } from '@/lib/contact';
+import { addressLines, phoneHref, emailHref, whatsappHref, bookHref } from '@/lib/contact';
 import { getConditions } from '@/lib/content';
 import { has } from '@/lib/pending';
 import { REVIEW_MODE } from '@/lib/env';
@@ -29,7 +29,7 @@ const conditions = (await getConditions()).map(({ entry, published }) => ({
 }));
 const tests = site.diagnostics
   .filter((d) => d.confirmed)
-  .map((d) => ({ label: 'short' in d ? d.short : d.name, href: `/services#${d.id}` }));
+  .map((d) => ({ label: d.short, href: `/services#${d.id}` }));
 const services = [...conditions, ...tests];
 
 const socialLabels: Record<BrandName, string> = {
@@ -40,7 +40,11 @@ const socialLabels: Record<BrandName, string> = {
   googleBusinessProfile: 'Google Business Profile',
   whatsapp: 'WhatsApp',
 };
-const socials = (Object.entries(site.social) as [BrandName, string | null][]).filter(([, url]) => has(url));
+// WhatsApp chat first, then the social profiles that have a URL.
+const socials = [
+  ...(whatsappHref ? [['whatsapp', whatsappHref] as [BrandName, string]] : []),
+  ...(Object.entries(site.social) as [BrandName, string | null][]).filter(([, url]) => has(url)),
+];
 ---
 <footer class="footer">
   <div class="container-x">
@@ -74,7 +78,7 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
           <ul class="mt-7 flex flex-wrap gap-3" aria-label="Social media">
             {socials.map(([name, url]) => (
               <li>
-                <a href={url} class="social-btn" target="_blank" rel="noopener" aria-label={socialLabels[name]}>
+                <a href={url} class="social-btn" target="_blank" rel="noopener" aria-label={socialLabels[name]} data-track={name === 'whatsapp' ? 'whatsapp_click' : undefined}>
                   <BrandIcon name={name} size={20} />
                 </a>
               </li>
@@ -98,28 +102,6 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
           {services.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
         </ul>
       </nav>
-
-      <!-- Map directions -->
-      <div class="footer__map">
-        <h2 class="footer__heading text-center">Map Directions</h2>
-        <div class="map-card">
-          <div class="map-card__map" data-lazy-map={mapEmbedSrc} data-title={`Map showing ${clinic.hospital}, ${clinic.address.locality}`}>
-            <div class="map-card__placeholder" aria-hidden="true">
-              <span class="map-card__road map-card__road--a"></span>
-              <span class="map-card__road map-card__road--b"></span>
-            </div>
-            <button type="button" class="sr-only">Load map</button>
-          </div>
-          <span class="map-card__pin" aria-hidden="true"><Icon name="map-pin" size={20} strokeWidth={2} /></span>
-          <div class="map-card__body">
-            <p class="map-card__title">{clinic.hospital}, {clinic.address.locality}</p>
-            <p class="mt-1 text-sm text-ink-muted">{clinic.address.street}</p>
-            <a href={directionsHref} class="directions-btn" target="_blank" rel="noopener" data-track="map_directions_click">
-              <Icon name="navigation" size={16} strokeWidth={2} /> Get Directions
-            </a>
-          </div>
-        </div>
-      </div>
     </div>
 
     <div class="footer__bottom">
@@ -148,21 +130,22 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
   }
   .footer :focus-visible { outline-color: var(--color-footer-accent); }
 
+  /* Mobile/tablet: brand on top, Quick Links and Services side by side */
   .footer__grid {
     display: grid;
-    gap: 3rem 2rem;
-    padding: 4.5rem 0 3.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+    padding: 3.5rem 0 2.5rem;
   }
+  .footer__brand { grid-column: span 2; }
   @media (min-width: 40rem) {
-    .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .footer__brand, .footer__map { grid-column: span 2; }
+    .footer__grid { gap: 3rem 2rem; padding: 4.5rem 0 3.5rem; }
   }
   @media (min-width: 64rem) {
     .footer__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); padding-top: 5.5rem; }
-    .footer__brand { grid-column: span 4; }
-    .footer__col--quick { grid-column: 6 / span 2; }
-    .footer__col--services { grid-column: span 2; }
-    .footer__map { grid-column: span 3; }
+    .footer__brand { grid-column: span 5; }
+    .footer__col--quick { grid-column: 7 / span 3; }
+    .footer__col--services { grid-column: span 3; }
   }
 
   /* Brand: icon tile + name, as in the reference */
@@ -208,13 +191,17 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
 
   .footer__heading {
     font-family: var(--font-sans);
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--color-footer-text);
   }
 
-  .footer-links { display: grid; gap: 0.9rem; margin-top: 1.75rem; }
+  @media (min-width: 40rem) { .footer__heading { font-size: var(--text-xl); } }
+  .footer-links { display: grid; gap: 0.75rem; margin-top: 1.25rem; font-size: var(--text-sm); }
+  @media (min-width: 40rem) {
+    .footer-links { gap: 0.9rem; margin-top: 1.75rem; font-size: var(--text-base); }
+  }
   .footer-links a {
     color: var(--color-footer-muted);
     text-decoration: none;
@@ -222,65 +209,7 @@ const socials = (Object.entries(site.social) as [BrandName, string | null][]).fi
   }
   .footer-links a:hover { color: var(--color-footer-text); }
 
-  /* Map card */
-  .map-card {
-    position: relative;
-    margin-top: 1.75rem;
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-    background: var(--color-white);
-    color: var(--color-ink);
-  }
-  .map-card__map {
-    position: relative;
-    height: 125px;
-    background:
-      repeating-linear-gradient(0deg, transparent 0 23px, rgb(15 26 46 / 0.06) 23px 24px),
-      repeating-linear-gradient(90deg, transparent 0 23px, rgb(15 26 46 / 0.06) 23px 24px),
-      var(--color-map-bg);
-  }
-  .map-card__map :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .map-card__placeholder { position: absolute; inset: 0; overflow: hidden; }
-  .map-card__road { position: absolute; background: var(--color-white); }
-  .map-card__road--a { left: -10%; right: -10%; top: 55%; height: 10px; transform: rotate(-8deg); }
-  .map-card__road--b { top: -10%; bottom: -10%; left: 64%; width: 8px; transform: rotate(12deg); }
-  .map-card__pin {
-    position: absolute;
-    left: 50%;
-    top: 125px;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--color-call);
-    color: var(--color-white);
-    border: 3px solid var(--color-white);
-    transform: translate(-50%, -50%);
-    box-shadow: 0 4px 12px rgb(15 26 46 / 0.25);
-  }
-  .map-card__body { padding: 1.75rem 1.25rem 1.5rem; text-align: center; }
-  .map-card__title { font-size: var(--text-lg); font-weight: 600; line-height: 1.3; color: var(--color-footer-bg); }
-  .directions-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 1rem;
-    min-height: 44px;
-    padding: 0.6rem 1.4rem;
-    border-radius: var(--radius-full);
-    background: var(--color-call);
-    color: var(--color-white);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    text-decoration: none;
-    box-shadow: 0 6px 16px rgb(30 126 224 / 0.3);
-    transition: transform var(--dur-med) var(--ease-out-expo), background-color var(--dur-fast);
-  }
-  .directions-btn:hover { transform: translateY(-1px); background: var(--color-call-strong); }
-
-  .footer__bottom {
+    .footer__bottom {
     padding: 1.75rem 0 2rem;
     border-top: 1px solid var(--color-footer-line);
     text-align: center;

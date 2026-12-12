@@ -18,7 +18,7 @@ export const site = {
   url: 'https://urlungdoctor.in',
   locale: 'en-IN',
   /** Shown as a small notice bar. Set to null once the clinic is open. */
-  announcement: 'Consultations begin in December 2026.' as string | null,
+  announcement: null as string | null,
 
   doctor: {
     displayName: 'Dr. Y. Murali',
@@ -45,9 +45,9 @@ export const site = {
     languages: ['Telugu', 'English', 'Hindi'] as string[],
     /** Previous positions, only confirmed ones: { role, place, years } */
     experience: [] as { role: string; place: string; years?: string }[],
-    /** Short philosophy, three lines. DRAFT, needs doctor approval. */
+    /** Short philosophy, three lines. Approved. */
     philosophy: {
-      draft: true,
+      draft: false,
       lines: [
         'Listen first, and explain what your lungs are doing in plain words.',
         'Order tests only when they will change the plan.',
@@ -79,7 +79,7 @@ export const site = {
     phone: '+91 81792 93235',
     /** WhatsApp number in international format without + or spaces, e.g. '9198xxxxxxxx' */
     whatsapp: '918179293235',
-    email: 'TODO_EMAIL',
+    email: 'urlungdoctor@gmail.com',
     /** Consultation hours. Leave empty until confirmed. Example: { days: 'Mon–Sat', open: '10:00', close: '14:00' } */
     hours: [] as Hours[],
     acceptsAppointments: true,
@@ -93,12 +93,112 @@ export const site = {
   },
 
   hero: {
-    draft: true,
+    draft: false,
     eyebrow: 'Pulmonologist · Madeenaguda, Hyderabad',
     /** Each array item renders as one masked line in the hero. */
-    headline: ['Calm, precise', 'lung care in', 'Hyderabad.'],
+    headline: ['Every breath', 'tells a story.', 'Let’s listen to yours.'],
     subhead:
-      'Consultations for cough, breathlessness, asthma, COPD, sleep apnea and chest infections, with clear explanations at every step.',
+      'A cough that won’t settle. Stairs that feel steeper than before. Nights without real rest. Dr. Y. Murali helps you understand what your lungs are telling you, and what to do next.',
+  },
+
+  /**
+   * Homepage story: each section is a chapter of the patient's journey, told in
+   * the patient's voice. Approved copy.
+   * Symptom items link to a published article (`href`) or a condition page (`condition`).
+   */
+  story: {
+    draft: false,
+    /** Short labels for the chapter rail on wide screens. Keys match section ids. */
+    rail: [
+      { id: 'symptoms', label: 'Your symptoms' },
+      { id: 'about', label: 'Meet your doctor' },
+      { id: 'visit', label: 'Your visit' },
+      { id: 'conditions', label: 'Finding the cause' },
+      { id: 'why', label: 'Our promise' },
+      { id: 'faq', label: 'Your questions' },
+      { id: 'book', label: 'First step' },
+      { id: 'location', label: 'Finding us' },
+    ],
+    chapters: {
+      symptoms: {
+        eyebrow: 'Where it begins',
+        title: 'Does any of this sound familiar?',
+        lead: 'Most people come to see us after living with a symptom for weeks, hoping it would pass on its own. These are the words we hear most often.',
+      },
+      about: {
+        eyebrow: 'Meet your doctor',
+        lead: 'The first thing you need is someone who listens properly, and then explains clearly.',
+      },
+      visit: {
+        eyebrow: 'Your first visit',
+        title: 'What happens when you walk in',
+        lead: 'No rush and no surprises. Here is your visit, step by step, from the first call to a clear plan.',
+      },
+      conditions: {
+        eyebrow: 'Finding the cause',
+        title: 'Putting a name to what you feel',
+        lead: 'Breathing symptoms usually point to one of a few common conditions. Understanding yours is the first step to feeling better.',
+      },
+      why: {
+        eyebrow: 'Our promise',
+        title: 'What you can count on, every visit',
+        lead: 'Feeling unwell is stressful enough. These are the things we make sure of, every time.',
+      },
+      faq: {
+        eyebrow: 'Your questions',
+        title: 'Questions patients often ask',
+        lead: 'If you are still unsure, you are not alone. Here are honest answers to the questions we hear most.',
+      },
+      book: {
+        eyebrow: 'Take the first step',
+        title: 'Ready to breathe easier?',
+        lead: 'Send a request and the clinic will call you to confirm a time. Or reach us directly, whichever feels easier.',
+      },
+      location: {
+        eyebrow: 'Finding us',
+        lead: 'When you are ready, here is where to find us and how to get in touch.',
+      },
+    },
+    symptoms: [
+      {
+        icon: 'wind',
+        quote: 'My cough just won’t go away.',
+        body: 'A cough that lasts more than three weeks deserves a check, even if you otherwise feel well.',
+        href: '/blog/cough-longer-than-three-weeks',
+      },
+      {
+        icon: 'activity',
+        quote: 'I get out of breath on the stairs.',
+        body: 'Breathlessness that is new, or slowly getting worse, has a cause worth finding.',
+        condition: 'breathlessness',
+      },
+      {
+        icon: 'heart-pulse',
+        quote: 'My chest feels tight and I wheeze at night.',
+        body: 'Wheezing and chest tightness that come and go can be signs of asthma, which can usually be well controlled.',
+        condition: 'asthma',
+      },
+      {
+        icon: 'moon',
+        quote: 'I snore loudly and wake up exhausted.',
+        body: 'Loud snoring with daytime sleepiness can point to sleep apnea, which affects both sleep and health.',
+        href: '/blog/snoring-and-sleep-apnea',
+      },
+      {
+        icon: 'shield-plus',
+        quote: 'I’ve smoked for years and my breath is getting shorter.',
+        body: 'Long-term smoke or dust exposure can slowly narrow the airways. Breathing tests show how your lungs are coping.',
+        condition: 'copd',
+      },
+      {
+        icon: 'thermometer',
+        quote: 'My chest infections keep coming back.',
+        body: 'Repeated infections can be a sign of an underlying lung problem that needs a closer look.',
+        condition: 'lung-infections',
+      },
+    ],
+    /** Closing line under the symptoms, leading into the next chapter. */
+    bridge: 'Recognise yourself here? You don’t have to wait for it to get worse.',
   },
 
   /** Six condition pages. Content lives in src/content/conditions/<slug>.md */
@@ -123,38 +223,43 @@ export const site = {
     {
       id: 'sleep-study',
       name: 'Sleep study (polysomnography)',
+      short: 'Sleep Study',
       summary: 'Overnight monitoring of breathing and oxygen levels for suspected sleep apnea.',
-      confirmed: false, // TODO_CONFIRM: is this offered at Srikara Hospital or by referral?
+      confirmed: true,
     },
     {
       id: 'bronchoscopy',
       name: 'Bronchoscopy',
+      short: 'Bronchoscopy',
       summary: 'A thin camera examination of the airways, used for selected diagnoses.',
-      confirmed: false, // TODO_CONFIRM
+      confirmed: true,
     },
     {
       id: 'ct-review',
       name: 'CT chest review',
+      short: 'CT Chest Review',
       summary: 'Interpretation of CT scans of the chest in the context of your history.',
-      confirmed: false, // TODO_CONFIRM
+      confirmed: true,
     },
     {
       id: 'abg',
       name: 'Pulse oximetry and arterial blood gas',
+      short: 'Pulse Oximetry & ABG',
       summary: 'Measuring oxygen and carbon dioxide levels in the blood.',
-      confirmed: false, // TODO_CONFIRM
+      confirmed: true,
     },
     {
       id: 'inhaler-technique',
       name: 'Inhaler technique review',
+      short: 'Inhaler Technique Review',
       summary: 'Checking and correcting how inhalers are used, so each dose reaches the lungs.',
-      confirmed: false, // TODO_CONFIRM
+      confirmed: true,
     },
   ],
 
-  /** "How a visit works". DRAFT copy. */
+  /** "How a visit works". Approved copy. */
   visitSteps: {
-    draft: true,
+    draft: false,
     steps: [
       {
         title: 'Book',
@@ -175,9 +280,9 @@ export const site = {
     ],
   },
 
-  /** "Why this clinic". DRAFT copy. */
+  /** "Why this clinic". Approved copy. */
   pillars: {
-    draft: true,
+    draft: false,
     items: [
       {
         title: 'Clear explanation',
@@ -194,9 +299,9 @@ export const site = {
     ],
   },
 
-  /** Homepage FAQ (also emitted as FAQPage schema). DRAFT, needs medical review. */
+  /** Homepage FAQ (also emitted as FAQPage schema). Approved. */
   faq: {
-    draft: true,
+    draft: false,
     items: [
       {
         q: 'When should I see a pulmonologist?',
@@ -259,7 +364,7 @@ export const site = {
   social: {
     googleBusinessProfile: 'TODO_GBP_URL',
     facebook: null as string | null,
-    instagram: null as string | null,
+    instagram: 'https://www.instagram.com/urlungdoctor/' as string | null,
     youtube: null as string | null,
     x: null as string | null,
   },

@@ -25,7 +25,7 @@ site.forEach((line, i) => {
   for (const m of line.matchAll(/'(TODO_[A-Z0-9_]+)'/g)) todos.push(`${m[1]}  (${n})`);
   const empty = line.match(/^\s*(\w+): (null as|\[\] as)/);
   if (empty) empties.push(`${empty[1]} is empty  (${n})`);
-  if (/draft: true/.test(line)) {
+  if (/^\s*draft: true/.test(line)) {
     const block = site.slice(0, i).reverse().find((l) => /^\s{2}\w+: \{/.test(l) || /^\s{4}\w+: \{/.test(l));
     drafts.push(`${block?.trim().replace(/: \{.*/, '') ?? '?'} copy  (${n})`);
   }

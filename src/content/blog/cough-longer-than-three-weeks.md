@@ -4,7 +4,7 @@ description: "Most coughs settle within three weeks. Here is why a longer cough 
 publishDate: 2026-11-15
 tags: ["cough", "tuberculosis", "asthma"]
 relatedConditions: ["breathlessness", "tuberculosis", "asthma"]
-status: draft
+status: approved
 ---
 
 Most coughs that follow a cold or viral infection settle on their own within two to three weeks. When a cough continues beyond that, it is worth having it checked. In most people the cause is common and treatable, but a few causes need attention early.

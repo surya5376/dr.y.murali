@@ -5,25 +5,27 @@ import { REVIEW_MODE } from '@/lib/env';
 import BookingForm from './BookingForm.astro';
 import BreathLine from './BreathLine.astro';
 import Icon from './Icon.astro';
+import DraftNote from './DraftNote.astro';
 
-interface Props { index?: string }
-const { index } = Astro.props;
+interface Props { chapter?: string }
+const { chapter } = Astro.props;
+const copy = site.story.chapters.book;
 ---
-<section id="book" class="booking on-primary section-y" aria-labelledby="book-title">
+<section id="book" class="booking on-primary section-y" aria-labelledby="book-title" data-chapter>
   <BreathLine variant="mark" class="booking__motif" />
   <div class="container-x grid-12 relative gap-y-12">
     <div class="col-span-12 lg:col-span-5">
-      {index && <span class="numeral block text-accent/80 reveal" aria-hidden="true">{index}</span>}
-      <p class="eyebrow mt-6 text-on-primary-muted reveal">Appointments</p>
-      <h2 id="book-title" class="mt-3 text-4xl text-on-primary reveal">Book a consultation</h2>
-      <p class="mt-5 max-w-[34ch] text-lg text-on-primary-muted reveal">
-        Send a request and the clinic will contact you to confirm a time. You can also reach us directly.
+      <p class="pill pill-dark reveal">
+        {chapter && <span class="chapter-num"><span class="sr-only">Chapter </span>{chapter}</span>}
+        {copy.eyebrow}{site.story.draft && <DraftNote />}
       </p>
+      <h2 id="book-title" class="mt-4 text-4xl text-on-primary reveal">{copy.title}</h2>
+      <p class="mt-5 max-w-[36ch] text-lg text-on-primary-muted reveal">{copy.lead}</p>
 
       <div class="mt-8 flex flex-wrap gap-3 reveal">
         {whatsappHref ? (
           <a href={whatsappHref} class="btn btn-light" data-track="whatsapp_click" target="_blank" rel="noopener">
-            <Icon name="whatsapp" size={18} /> WhatsApp
+            <Icon name="whatsapp" size={18} class="text-whatsapp" /> WhatsApp
           </a>
         ) : REVIEW_MODE && <span class="pending-chip">Pending · TODO_WHATSAPP</span>}
         {phoneHref ? (
@@ -51,8 +53,35 @@ const { index } = Astro.props;
   .booking {
     position: relative;
     overflow: clip;
-    background: var(--color-primary);
+    background: var(--grad-navy);
     color: var(--color-on-primary);
+  }
+  /* Brand-coloured glow in the corner */
+  .booking::before {
+    content: '';
+    position: absolute;
+    left: -10%;
+    bottom: -40%;
+    width: 60vw;
+    max-width: 720px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(18 163 122 / 0.28), transparent);
+    pointer-events: none;
+  }
+  .pill-dark { background: rgb(255 255 255 / 0.1); color: var(--color-on-primary); }
+  .chapter-num {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    margin-left: -0.4rem;
+    padding-inline: 0.35rem;
+    border-radius: var(--radius-full);
+    background: var(--color-white);
+    color: var(--color-primary-strong);
+    font-size: 0.7rem;
+    letter-spacing: 0;
   }
   .booking :global(.booking__motif) {
     position: absolute;
@@ -68,7 +97,10 @@ const { index } = Astro.props;
     padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
     border: 1px solid var(--color-line-on-primary);
     border-radius: var(--radius-xl);
-    background: rgb(10 44 45 / 0.5);
+    background: rgb(255 255 255 / 0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5);
   }
   .emergency {
     display: flex;

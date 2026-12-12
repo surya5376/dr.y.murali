@@ -1,29 +1,27 @@
 ---
 import { site } from '@/data/site';
-import DraftNote from './DraftNote.astro';
+import SectionHeading from './SectionHeading.astro';
+import Icon, { type IconName } from './Icon.astro';
 
-interface Props { index: string }
-const { index } = Astro.props;
+interface Props { chapter?: string }
+const { chapter } = Astro.props;
 const { steps, draft } = site.visitSteps;
+const copy = site.story.chapters.visit;
+const icons: IconName[] = ['calendar-check', 'stethoscope', 'microscope', 'clipboard-check'];
 ---
-<section class="visit section-y" aria-labelledby="visit-title">
-  <div class="container-x grid-12 gap-y-12">
-    <div class="col-span-12 lg:col-span-5">
-      <div class="visit__pin">
-        <span class="numeral block text-accent reveal" aria-hidden="true">{index}</span>
-        <p class="eyebrow mt-6 text-ink-muted reveal">How a visit works{draft && <DraftNote />}</p>
-        <h2 id="visit-title" class="mt-3 max-w-[14ch] text-4xl text-primary-strong reveal">Four calm steps, from booking to a clear plan.</h2>
-      </div>
-    </div>
+<section id="visit" class="visit section-y bg-section" aria-labelledby="visit-title" data-chapter>
+  <div class="container-x">
+    <SectionHeading chapter={chapter} eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} id="visit-title" draft={draft || site.story.draft} align="center" />
 
-    <ol class="visit__list col-span-12 lg:col-span-6 lg:col-start-7">
+    <ol class="steps mt-8 md:mt-14">
       {steps.map((s, i) => (
-        <li class="visit__step" data-step>
-          <span class="visit__num">{String(i + 1).padStart(2, '0')}</span>
-          <div>
-            <h3 class="text-3xl text-primary-strong">{s.title}</h3>
-            <p class="mt-3 max-w-[36ch] text-lg text-ink-muted">{s.body}</p>
+        <li class="step reveal" style={`--i:${i}`}>
+          <div class="step__head">
+            <span class="step__icon"><Icon name={icons[i] ?? 'check'} size={24} /></span>
+            <span class="step__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           </div>
+          <h3 class="mt-6 text-xl text-primary-strong"><span class="sr-only">Step {i + 1}: </span>{s.title}</h3>
+          <p class="mt-2 text-ink-muted">{s.body}</p>
         </li>
       ))}
     </ol>
@@ -31,44 +29,45 @@ const { steps, draft } = site.visitSteps;
 </section>
 
 <style>
-  .visit__step {
-    display: grid;
-    grid-template-columns: 4.5rem 1fr;
-    gap: 0.5rem;
-    padding: 2rem 0;
-    border-top: 1px solid var(--color-line);
-  }
-  .visit__step:last-child { border-bottom: 1px solid var(--color-line); }
-  .visit__num {
-    font-family: var(--font-serif);
-    font-size: var(--text-3xl);
-    line-height: 1.1;
-    color: var(--color-accent);
-    font-variant-numeric: tabular-nums;
-  }
-  /* Desktop: pinned heading, steps light up on scroll. Mobile stays static. */
+  .steps { display: grid; gap: 1.25rem; counter-reset: step; }
+  @media (min-width: 40rem) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 64rem) {
-    .visit__pin { position: sticky; top: calc(var(--header-h) + 3rem); }
-    .visit__step { min-height: 46vh; align-content: center; padding: 3rem 0; }
-  }
-
-  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
-    .visit__step > * { transition: opacity 400ms var(--ease-out-expo), transform 400ms var(--ease-out-expo); }
-
-    @supports (animation-timeline: view()) {
-      .visit__step > * {
-        animation: step-light linear both;
-        animation-timeline: view();
-        animation-range: entry 60% cover 45%;
-      }
-    }
-    @supports not (animation-timeline: view()) {
-      .visit__step > * { opacity: 0.3; transform: translateX(-6px); }
-      .visit__step:global(.is-active) > * { opacity: 1; transform: none; }
+    .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
+    /* Dashed connector running behind the step icons */
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: calc(1.75rem + 28px);
+      left: 12%;
+      right: 12%;
+      border-top: 2px dashed rgb(11 92 173 / 0.22);
     }
   }
-  @keyframes step-light {
-    from { opacity: 0.25; transform: translateX(-8px); }
-    to { opacity: 1; transform: none; }
+  .step {
+    position: relative;
+    padding: 1.75rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-sm);
+  }
+  .step__head { display: flex; align-items: center; justify-content: space-between; }
+  .step__icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    background: var(--grad-brand);
+    color: var(--color-white);
+    box-shadow: 0 10px 24px -10px rgb(11 92 173 / 0.6);
+  }
+  .step__num {
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: var(--color-primary-soft);
+    -webkit-text-stroke: 1px rgb(11 92 173 / 0.25);
+    font-variant-numeric: tabular-nums;
   }
 </style>

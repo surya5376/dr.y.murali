@@ -17,36 +17,47 @@ else if (REVIEW_MODE) items.push({ icon: 'languages', label: 'Languages', value:
 if (clinic.acceptsAppointments && clinic.walkIns === true) items.push({ icon: 'calendar', label: 'Visits', value: 'Appointments and walk-ins' });
 else if (clinic.acceptsAppointments) items.push({ icon: 'calendar', label: 'Visits', value: 'By appointment', pending: clinic.walkIns === null ? 'walkIns' : undefined });
 ---
-<section aria-label="At a glance" class="border-y border-line bg-bg">
-  <ul class="container-x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-    {items.map((it, i) => (
-      <li class="trust-item reveal" style={`--i:${i}`}>
-        <Icon name={it.icon} size={22} class="text-primary flex-none" />
-        <div>
-          <p class="eyebrow text-ink-muted">{it.label}</p>
-          <p class="mt-1 text-primary-strong">
-            {it.value}
-            {it.pending && REVIEW_MODE && <span class="pending-chip">Pending · {it.pending}</span>}
-          </p>
-        </div>
-      </li>
-    ))}
-  </ul>
+<section aria-label="At a glance" class="relative z-10 -mt-14 md:-mt-20">
+  <div class="container-x">
+    <ul class="glance grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+      {items.map((it, i) => (
+        <li class="glance__item reveal" style={`--i:${i}`}>
+          <span class="icon-tile"><Icon name={it.icon} size={22} /></span>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">{it.label}</p>
+            <p class="mt-1 font-semibold leading-snug text-primary-strong">
+              {it.value}
+              {it.pending && REVIEW_MODE && <span class="pending-chip">Pending · {it.pending}</span>}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
 </section>
 
 <style>
-  .trust-item {
+  .glance {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    padding: 0.5rem 1.25rem;
+  }
+  .glance__item {
     display: flex;
     gap: 1rem;
-    align-items: flex-start;
-    padding: 1.5rem 0;
+    align-items: center;
+    padding: 1.25rem 0;
     border-bottom: 1px solid var(--color-line);
   }
-  .trust-item:last-child { border-bottom: 0; }
+  .glance__item:last-child { border-bottom: 0; }
   @media (min-width: 40rem) {
-    .trust-item { padding: 1.75rem 1.5rem 1.75rem 0; border-bottom: 0; }
+    .glance { padding: 0.75rem 1.5rem; }
+    .glance__item { padding: 1.5rem 1rem; border-bottom: 0; }
   }
   @media (min-width: 64rem) {
-    .trust-item + .trust-item { padding-left: 1.5rem; border-left: 1px solid var(--color-line); }
+    .glance { padding: 1rem 1rem; }
+    .glance__item + .glance__item { border-left: 1px solid var(--color-line); }
   }
 </style>
