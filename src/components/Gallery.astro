@@ -3,25 +3,15 @@ import { galleryPhotos } from '@/lib/content';
 import Photo from './Photo.astro';
 import SectionHeading from './SectionHeading.astro';
 
-<<<<<<< HEAD
 interface Props { chapter?: string }
 const { chapter } = Astro.props;
-const photos = site.gallery;
-=======
-interface Props { index: string }
-const { index } = Astro.props;
 const photos = galleryPhotos();
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 ---
-<section class="section-y" aria-labelledby="gallery-title">
+<section id="gallery" class="section-y" aria-labelledby="gallery-title" data-chapter>
   <div class="container-x">
-    <SectionHeading chapter={chapter} eyebrow="The clinic" title="A quiet place to talk about your breathing" id="gallery-title" />
+    <SectionHeading chapter={chapter} eyebrow="The clinic" title="A quiet place to talk about your breathing" id="gallery-title" align="center" />
   </div>
-<<<<<<< HEAD
-  <ul class="gallery container-x mt-8 md:mt-14" aria-label="Clinic photos" tabindex="0">
-=======
-  <ul class:list={['gallery container-x mt-14 md:mt-20', photos.length === 5 && 'gallery--mosaic']} aria-label="Clinic photos" tabindex="0">
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
+  <ul class:list={['gallery container-x mt-8 md:mt-14', photos.length === 5 && 'gallery--mosaic']} aria-label="Clinic photos" tabindex="0">
     {photos.map((p, i) => (
       <li class="gallery__item reveal" style={`--i:${i}`}>
         <Photo

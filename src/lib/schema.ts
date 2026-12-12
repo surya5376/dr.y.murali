@@ -81,14 +81,7 @@ export async function clinicSchema() {
       : null,
     areaServed: site.serviceAreas.map((name) => ({ '@type': 'Place', name })),
     employee: { '@id': PHYSICIAN_ID },
-<<<<<<< HEAD
-    sameAs: (() => {
-      const links = Object.values(site.social).filter((u): u is string => has(u));
-      return links.length ? links : null;
-    })(),
-=======
     sameAs: Object.values(site.social).filter(has),
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
   });
 }
 

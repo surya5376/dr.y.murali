@@ -118,11 +118,7 @@ const bio = doctor.bio.filter(has);
       <ol class="mt-6 grid gap-6 sm:grid-cols-2">
         {visitSteps.steps.map((s, i) => (
           <li class="reveal" style={`--i:${i}`}>
-<<<<<<< HEAD
-            <span class="font-display text-2xl text-accent">{String(i + 1).padStart(2, '0')}</span>
-=======
-            <span class="font-serif text-2xl text-accent-strong">{String(i + 1).padStart(2, '0')}</span>
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
+            <span class="font-display text-2xl text-accent-strong">{String(i + 1).padStart(2, '0')}</span>
             <h3 class="mt-1 text-xl font-semibold font-sans text-primary-strong">{s.title}</h3>
             <p class="mt-1 text-ink-muted">{s.body}</p>
           </li>
@@ -136,22 +132,9 @@ const bio = doctor.bio.filter(has);
 
 <style>
   :global(.about-portrait) { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 200px 200px var(--radius-lg) var(--radius-lg); background: var(--color-section); }
-<<<<<<< HEAD
-  .quals tr { border-top: 1px solid var(--color-line); }
-  .quals tr:last-child { border-bottom: 1px solid var(--color-line); }
-  .quals th, .quals td { padding: 1rem 1rem 1rem 0; vertical-align: baseline; }
-  /* Phones: stack each qualification (degree, then institution · year) so the table never exceeds the screen */
-  @media (max-width: 39.99rem) {
-    .quals, .quals tbody, .quals tr { display: block; }
-    .quals tr { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; padding: 0.9rem 0; }
-    .quals th { flex-basis: 100%; }
-    .quals th, .quals td { padding: 0; min-width: 0; }
-  }
-=======
   .quals li { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }
   .quals li:last-child { border-bottom: 1px solid var(--color-line); }
   .quals li > :nth-child(2) { flex: 1; }
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
   .facts { display: grid; gap: 0; }
   .facts > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 0.9rem 0; border-top: 1px solid var(--color-line); }
   .facts > div:last-child { border-bottom: 1px solid var(--color-line); }

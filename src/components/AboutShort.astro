@@ -34,30 +34,7 @@ const bio = doctor.bio.filter(has);
         <p class="mt-3 text-lg font-semibold text-primary reveal" style="--i:2">{doctor.role} · {doctor.specialtyLine}</p>
       </SectionHeading>
 
-<<<<<<< HEAD
       <p class="about-lead reveal mt-6" style="--i:2">{site.story.chapters.about.lead}</p>
-=======
-        <dl class="practice mt-12 reveal">
-          <div>
-            <dt>Hospital</dt>
-            <dd class="font-semibold text-primary-strong">{clinic.hospital}</dd>
-          </div>
-          <div>
-            <dt>Department</dt>
-            <dd class="font-semibold text-primary-strong">{doctor.department}</dd>
-          </div>
-          <div>
-            <dt>Location</dt>
-            <dd>{addressLines().slice(1).join(', ')}</dd>
-          </div>
-          {showRow(clinic.hours) && (
-            <div>
-              <dt>Consultation hours</dt>
-              <dd><Hours compact /></dd>
-            </div>
-          )}
-        </dl>
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 
       {bio.map((p, i) => (
         <p class="reveal mt-6 text-lg leading-relaxed text-ink-muted" style={`--i:${i + 2}`}>{p}</p>
@@ -76,7 +53,7 @@ const bio = doctor.bio.filter(has);
           <span class="icon-tile"><Icon name="map-pin" size={20} /></span>
           <div><dt>Location</dt><dd>{addressLines().slice(1).join(', ')}</dd></div>
         </div>
-        {(has(clinic.hours) || REVIEW_MODE) && (
+        {showRow(clinic.hours) && (
           <div class="practice__item">
             <span class="icon-tile"><Icon name="clock" size={20} /></span>
             <div><dt>Consultation hours</dt><dd><Hours compact /></dd></div>

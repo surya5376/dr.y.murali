@@ -20,7 +20,6 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-<<<<<<< HEAD
 @font-face {
   font-family: "Inter";
   font-style: normal;
@@ -28,19 +27,12 @@
   font-display: swap;
   src: url("/fonts/inter-latin-700-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-=======
-/*
- * Fallbacks shown while the web fonts load, scaled to the same width and line
- * height so text does not move when they swap.
- */
-@font-face {
-  font-family: "Fraunces Fallback";
-  src: local("Georgia");
-  size-adjust: 105.56%;
-  ascent-override: 92.65%;
-  descent-override: 24.16%;
-  line-gap-override: 0%;
 }
+
+/*
+ * Fallback shown while Inter loads, scaled to the same width and line height
+ * so text does not move when it swaps.
+ */
 @font-face {
   font-family: "Inter Fallback";
   src: local("Arial");
@@ -48,7 +40,6 @@
   ascent-override: 90.82%;
   descent-override: 22.61%;
   line-gap-override: 0%;
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────────── */
@@ -213,12 +204,7 @@
   .btn-outline-light { border-color: var(--color-line-on-primary); color: var(--color-on-primary); }
   .btn-outline-light:hover { border-color: var(--color-on-primary); background: rgb(255 255 255 / 0.08); }
   @media (hover: hover) and (pointer: fine) {
-<<<<<<< HEAD
     .btn:hover { transform: translateY(-2px); }
-    .btn:active { transform: translateY(0); }
-=======
-    .btn:hover { transform: translateY(-1px); }
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
   }
   .btn:active { transform: scale(0.98); }
   .btn .arrow { transition: transform var(--dur-med) var(--ease-out-expo); }

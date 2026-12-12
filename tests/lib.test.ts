@@ -108,7 +108,8 @@ describe('schema', () => {
           site: {
             ...site,
             clinic: { ...site.clinic, geo: { lat: 17.5, lng: 78.3 }, hours: [{ days: 'Mon–Tue', open: '10:00', close: '14:00' }] },
-            social: { ...site.social, googleBusinessProfile: 'https://maps.example/clinic', youtube: 'https://youtube.example/c' },
+            // Every profile set explicitly, so the test does not depend on the real links in site.ts.
+            social: { googleBusinessProfile: 'https://maps.example/clinic', facebook: null, instagram: null, youtube: 'https://youtube.example/c', x: null },
             photos: { ...site.photos, portrait: { ...site.photos.portrait, pending: true } },
           },
         };

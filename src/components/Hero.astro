@@ -2,10 +2,7 @@
 import { site } from '@/data/site';
 import { phoneHref } from '@/lib/contact';
 import { REVIEW_MODE } from '@/lib/env';
-<<<<<<< HEAD
-=======
 import { has, isPast } from '@/lib/pending';
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 import Icon from './Icon.astro';
 import Photo from './Photo.astro';
 import DraftNote from './DraftNote.astro';
@@ -52,13 +49,8 @@ const lastLine = hero.headline.length - 1;
       <ul class="hero-fade trust-line mt-10" style="--d:5" aria-label="Qualifications and affiliation">
         {trust.map((t) => <li><Icon name="circle-check" size={18} class="text-accent" />{t}</li>)}
       </ul>
-<<<<<<< HEAD
-      {site.announcement && (
-        <p class="hero-fade announce mt-5" style="--d:6">
-=======
       {has(site.announcement) && !announcementExpired && (
-        <p class="hero-fade mt-4 inline-flex items-center gap-2 text-sm text-ink-muted" style="--d:6">
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
+        <p class="hero-fade announce mt-5" style="--d:6">
           <Icon name="calendar" size={16} /> {site.announcement}
         </p>
       )}
@@ -194,12 +186,8 @@ const lastLine = hero.headline.length - 1;
   /* Portrait: rounded photo on a tilted gradient frame, with floating cards */
   .portrait {
     position: relative;
-<<<<<<< HEAD
     width: min(80vw, 420px);
-=======
-    width: min(86vw, 440px);
     max-width: 100%;
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
     margin-inline: auto;
     aspect-ratio: 4 / 5;
   }

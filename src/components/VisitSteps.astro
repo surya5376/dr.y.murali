@@ -9,21 +9,9 @@ const { steps, draft } = site.visitSteps;
 const copy = site.story.chapters.visit;
 const icons: IconName[] = ['calendar-check', 'stethoscope', 'microscope', 'clipboard-check'];
 ---
-<<<<<<< HEAD
 <section id="visit" class="visit section-y bg-section" aria-labelledby="visit-title" data-chapter>
   <div class="container-x">
     <SectionHeading chapter={chapter} eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} id="visit-title" draft={draft || site.story.draft} align="center" />
-=======
-<section class="visit section-y" aria-labelledby="visit-title">
-  <div class="container-x grid-12 gap-y-12">
-    <div class="col-span-12 lg:col-span-5">
-      <div class="visit__pin">
-        <span class="numeral block text-accent-strong reveal" aria-hidden="true">{index}</span>
-        <p class="eyebrow mt-6 text-ink-muted reveal">How a visit works{draft && <DraftNote />}</p>
-        <h2 id="visit-title" class="mt-3 max-w-[14ch] text-4xl text-primary-strong reveal">Four calm steps, from booking to a clear plan.</h2>
-      </div>
-    </div>
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 
     <ol class="steps mt-8 md:mt-14">
       {steps.map((s, i) => (
@@ -76,45 +64,10 @@ const icons: IconName[] = ['calendar-check', 'stethoscope', 'microscope', 'clipb
   }
   .step__num {
     font-size: var(--text-3xl);
-<<<<<<< HEAD
     font-weight: 700;
     letter-spacing: -0.04em;
     color: var(--color-primary-soft);
     -webkit-text-stroke: 1px rgb(11 92 173 / 0.25);
     font-variant-numeric: tabular-nums;
   }
-=======
-    line-height: 1.1;
-    color: var(--color-accent-strong);
-    font-variant-numeric: tabular-nums;
-  }
-  /* Desktop: pinned heading, steps light up on scroll. Mobile stays static. */
-  @media (min-width: 64rem) {
-    .visit__pin { position: sticky; top: calc(var(--header-h) + 3rem); }
-    .visit__step { min-height: 46vh; align-content: center; padding: 3rem 0; }
-  }
-
-  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
-    .visit__step > * { transition: opacity 400ms var(--ease-out-expo), transform 400ms var(--ease-out-expo); }
-
-    @supports (animation-timeline: view()) {
-      .visit__step > * {
-        /* Longhands on purpose, see Header.astro */
-        animation-name: step-light;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: view();
-        animation-range: entry 60% cover 45%;
-      }
-    }
-    @supports not (animation-timeline: view()) {
-      .visit__step > * { opacity: 0.3; transform: translateX(-6px); }
-      .visit__step:global(.is-active) > * { opacity: 1; transform: none; }
-    }
-  }
-  @keyframes step-light {
-    from { opacity: 0.25; transform: translateX(-8px); }
-    to { opacity: 1; transform: none; }
-  }
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 </style>

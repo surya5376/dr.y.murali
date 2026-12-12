@@ -6,9 +6,11 @@ import SectionHeading from './SectionHeading.astro';
 import { REVIEW_MODE } from '@/lib/env';
 
 const conditions = await getConditions();
-<<<<<<< HEAD
+/** With `chapter`: numbered homepage section. Without: the plain list on /conditions. */
 interface Props { chapter?: string }
 const { chapter } = Astro.props;
+const isSection = chapter !== undefined;
+const H = isSection ? 'h3' : 'h2';
 const copy = site.story.chapters.conditions;
 const iconFor: Record<string, IconName> = {
   asthma: 'wind',
@@ -19,34 +21,17 @@ const iconFor: Record<string, IconName> = {
   breathlessness: 'heart-pulse',
 };
 ---
-<section id="conditions" class="section-y" aria-labelledby="conditions-title" data-chapter>
+<section id="conditions" class="section-y" aria-labelledby={isSection ? 'conditions-title' : undefined} aria-label={isSection ? undefined : 'Conditions'} data-chapter={isSection ? '' : undefined}>
   <div class="container-x">
-    <SectionHeading chapter={chapter} eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} id="conditions-title" draft={site.story.draft} align="center" />
-    <ul class="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 md:mt-14">
-=======
-/** With `index`: numbered homepage section. Without: the plain list on /conditions. */
-interface Props { index?: string }
-const { index } = Astro.props;
-const H = index ? 'h3' : 'h2';
----
-<section id="conditions" class="section-y bg-section" aria-labelledby={index ? 'conditions-title' : undefined} aria-label={index ? undefined : 'Conditions'}>
-  <div class="container-x">
-    {index && <SectionHeading index={index} eyebrow="Conditions we treat" title="Common lung and breathing problems" id="conditions-title" />}
-    <ul class:list={['grid gap-4 sm:grid-cols-2 lg:grid-cols-3', index && 'mt-14 md:mt-20']}>
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
+    {isSection && <SectionHeading chapter={chapter} eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} id="conditions-title" draft={site.story.draft} align="center" />}
+    <ul class:list={['grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3', isSection && 'mt-8 md:mt-14']}>
       {conditions.map(({ entry, published }, i) => {
         const Tag = published ? 'a' : 'div';
         return (
           <li class="reveal" style={`--i:${i % 3}`}>
-<<<<<<< HEAD
-            <Tag href={published ? `/conditions/${entry.id}` : undefined} class="condition-card card-glow">
-              <span class="icon-tile condition-card__icon"><Icon name={iconFor[entry.id] ?? 'stethoscope'} size={24} /></span>
-              <h3 class="mt-6 text-2xl text-primary-strong">{entry.data.name}</h3>
-=======
             <Tag href={published ? `/conditions/${entry.id}` : undefined} class:list={['condition-card', published && 'card-glow']}>
-              <span class="section-index">{String(i + 1).padStart(2, '0')}</span>
-              <H class="mt-10 text-2xl text-primary-strong">{entry.data.name}</H>
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
+              <span class="icon-tile condition-card__icon"><Icon name={iconFor[entry.id] ?? 'stethoscope'} size={24} /></span>
+              <H class="mt-6 text-2xl text-primary-strong">{entry.data.name}</H>
               <p class="mt-3 text-ink-muted">{entry.data.summary}</p>
               {published && (
                 <span class="card-cta inline-flex items-center gap-2 text-sm font-semibold text-primary">
@@ -76,17 +61,10 @@ const H = index ? 'h3' : 'h2';
     text-decoration: none;
     color: inherit;
   }
-<<<<<<< HEAD
   @media (min-width: 64rem) { .condition-card { padding: 2.25rem 2rem 2.25rem; } }
   .card-cta { margin-top: auto; padding-top: 1.75rem; }
   .condition-card :global(.condition-card__icon) { transition: background var(--dur-med) var(--ease-out-expo), color var(--dur-med) var(--ease-out-expo); }
   a.condition-card:hover { border-color: rgb(11 92 173 / 0.3); }
   a.condition-card:hover :global(.condition-card__icon) { background: var(--grad-brand); color: var(--color-white); }
-  a.condition-card:hover h3 { color: var(--color-primary); }
-=======
-  @media (min-width: 64rem) { .condition-card { padding: 2.5rem 2.25rem 2.75rem; } }
-  .card-cta { margin-top: auto; padding-top: 2rem; }
-  a.condition-card:hover { border-color: var(--color-line-strong); }
   a.condition-card:hover :is(h2, h3) { color: var(--color-primary); }
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 </style>

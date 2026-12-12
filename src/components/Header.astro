@@ -79,13 +79,8 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
   .site-header__bg {
     position: absolute;
     inset: 0;
-<<<<<<< HEAD
     background: rgb(255 255 255 / 0.9);
     box-shadow: 0 1px 0 var(--color-line), 0 8px 24px -16px rgb(15 27 45 / 0.25);
-    backdrop-filter: blur(14px) saturate(1.1);
-=======
-    background: rgb(247 244 238 / 0.88);
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
     -webkit-backdrop-filter: blur(14px) saturate(1.1);
     backdrop-filter: blur(14px) saturate(1.1);
     opacity: 0;
@@ -166,15 +161,10 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
   }
 
   .nav-link {
-<<<<<<< HEAD
-    display: inline-block;
-    padding: 0.55rem 1rem;
-=======
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0.6rem 0.9rem;
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
+    padding: 0.55rem 1rem;
     font-size: var(--text-sm);
     font-weight: 600;
     text-decoration: none;
@@ -182,14 +172,9 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
     border-radius: var(--radius-full);
     transition: background-color var(--dur-fast), color var(--dur-fast);
   }
-<<<<<<< HEAD
   .nav-link:hover { background: var(--color-section); color: var(--color-primary-strong); }
+  .nav-link:active { background: var(--color-primary-soft); }
   .nav-link[aria-current='page'] { color: var(--color-primary); background: var(--color-primary-soft); }
-=======
-  .nav-link:hover { background: rgb(15 61 62 / 0.06); color: var(--color-primary); }
-  .nav-link:active { background: rgb(15 61 62 / 0.1); }
-  .nav-link[aria-current='page'] { color: var(--color-primary); box-shadow: inset 0 -1px 0 var(--color-accent); border-radius: 0; }
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 
   .menu-btn {
     display: inline-grid;

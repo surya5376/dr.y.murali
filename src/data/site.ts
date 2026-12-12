@@ -21,10 +21,7 @@ export const site = {
   url: 'https://urlungdoctor.in',
   locale: 'en-IN',
   /** Shown as a small notice bar. Set to null once the clinic is open. */
-<<<<<<< HEAD
   announcement: null as string | null,
-=======
-  announcement: 'Consultations begin in December 2026.' as string | null,
   /** Last day to show the notice, 'YYYY-MM-DD' (India time). Builds after this day drop it and print a warning. */
   announcementUntil: null as string | null,
 
@@ -37,7 +34,6 @@ export const site = {
   verification: { google: null as string | null },
   /** Areas patients usually come from (structured data only). */
   serviceAreas: ['Madeenaguda', 'Miyapur', 'Chanda Nagar', 'Hitec City', 'Gachibowli', 'Hyderabad'],
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 
   doctor: {
     displayName: 'Dr. Y. Murali',
@@ -134,6 +130,8 @@ export const site = {
       { id: 'visit', label: 'Your visit' },
       { id: 'conditions', label: 'Finding the cause' },
       { id: 'why', label: 'Our promise' },
+      /** Shown only once real clinic photos are added (see gallery below). */
+      { id: 'gallery', label: 'The clinic' },
       { id: 'faq', label: 'Your questions' },
       { id: 'book', label: 'First step' },
       { id: 'location', label: 'Finding us' },

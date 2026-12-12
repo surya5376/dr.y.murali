@@ -6,7 +6,11 @@
  *   highlighted (src/scripts/enhance.ts), labels revealed on hover/focus.
  */
 import { site } from '@/data/site';
-const { rail } = site.story;
+interface Props {
+  /** Chapters actually shown on the page, in order. Defaults to every chapter. */
+  chapters?: readonly { id: string; label: string }[];
+}
+const { chapters: rail = site.story.rail } = Astro.props;
 ---
 <div class="story-progress" aria-hidden="true"></div>
 

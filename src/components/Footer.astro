@@ -3,15 +3,9 @@ import { Image } from 'astro:assets';
 import icon from '@/assets/brand/icon.png';
 import { site } from '@/data/site';
 import { legalNav } from '@/data/nav';
-<<<<<<< HEAD
 import { addressLines, phoneHref, emailHref, whatsappHref, bookHref } from '@/lib/contact';
-import { getConditions } from '@/lib/content';
-import { has } from '@/lib/pending';
-=======
-import { addressLines, phoneHref, emailHref, directionsHref, mapEmbedSrc, bookHref } from '@/lib/contact';
 import { getConditions, getPublishedPosts } from '@/lib/content';
 import { has, showRow } from '@/lib/pending';
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 import { REVIEW_MODE } from '@/lib/env';
 import Pending from './Pending.astro';
 import Icon from './Icon.astro';
@@ -35,11 +29,7 @@ const conditions = (await getConditions())
   .map(({ entry }) => ({ label: entry.data.name, href: `/conditions/${entry.id}` }));
 const tests = site.diagnostics
   .filter((d) => d.confirmed)
-<<<<<<< HEAD
-  .map((d) => ({ label: d.short, href: `/services#${d.id}` }));
-=======
   .map((d) => ({ label: d.short ?? d.name, href: `/services#${d.id}` }));
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 const services = [...conditions, ...tests];
 
 const socialLabels: Record<BrandName, string> = {
@@ -229,70 +219,7 @@ const socials = [
   }
   .footer-links a:hover { color: var(--color-footer-text); }
 
-<<<<<<< HEAD
-    .footer__bottom {
-=======
-  /* Map card */
-  .map-card {
-    position: relative;
-    margin-top: 1.75rem;
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-    background: var(--color-white);
-    color: var(--color-ink);
-  }
-  .map-card__map {
-    position: relative;
-    height: 125px;
-    background:
-      repeating-linear-gradient(0deg, transparent 0 23px, rgb(15 26 46 / 0.06) 23px 24px),
-      repeating-linear-gradient(90deg, transparent 0 23px, rgb(15 26 46 / 0.06) 23px 24px),
-      var(--color-map-bg);
-  }
-  .map-card__map :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .map-card__placeholder { position: absolute; inset: 0; overflow: hidden; }
-  .map-card__road { position: absolute; background: var(--color-white); }
-  .map-card__road--a { left: -10%; right: -10%; top: 55%; height: 10px; transform: rotate(-8deg); }
-  .map-card__road--b { top: -10%; bottom: -10%; left: 64%; width: 8px; transform: rotate(12deg); }
-  .map-card__pin {
-    position: absolute;
-    left: 50%;
-    top: 125px;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--color-call);
-    color: var(--color-white);
-    border: 3px solid var(--color-white);
-    transform: translate(-50%, -50%);
-    box-shadow: 0 4px 12px rgb(15 26 46 / 0.25);
-  }
-  .map-card__body { padding: 1.75rem 1.25rem 1.5rem; text-align: center; }
-  .map-card__title { font-size: var(--text-lg); font-weight: 600; line-height: 1.3; color: var(--color-footer-bg); }
-  .directions-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 1rem;
-    min-height: 44px;
-    padding: 0.6rem 1.4rem;
-    border-radius: var(--radius-full);
-    background: var(--color-call-strong); /* white text: 5.4:1 */
-    color: var(--color-white);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    text-decoration: none;
-    box-shadow: 0 6px 16px rgb(30 126 224 / 0.3);
-    transition: transform var(--dur-med) var(--ease-out-expo), filter var(--dur-fast);
-  }
-  .directions-btn:hover { transform: translateY(-1px); filter: brightness(0.92); }
-  .directions-btn:active { transform: none; filter: brightness(0.85); }
-
   .footer__bottom {
->>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
     padding: 1.75rem 0 2rem;
     border-top: 1px solid var(--color-footer-line);
     text-align: center;
