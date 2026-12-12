@@ -1,5 +1,6 @@
 ---
 /** Compact booking call-to-action used at the end of inner pages. */
+import { site } from '@/data/site';
 import { phoneHref, whatsappHref, bookHref } from '@/lib/contact';
 import Icon from './Icon.astro';
 import BreathLine from './BreathLine.astro';
@@ -7,7 +8,7 @@ import BreathLine from './BreathLine.astro';
 interface Props { title?: string; body?: string }
 const {
   title = 'Talk to a pulmonologist',
-  body = 'Book a consultation at Srikara Hospital, Madeenaguda. The clinic will contact you to confirm a time.',
+  body = `Book a consultation at ${site.clinic.hospital}, ${site.clinic.address.locality}. The clinic will contact you to confirm a time.`,
 } = Astro.props;
 ---
 <section class="cta on-primary" aria-labelledby="cta-title">

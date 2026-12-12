@@ -1,10 +1,11 @@
 ---
 import { site } from '@/data/site';
-import { nav } from '@/data/nav';
+import { getNav } from '@/lib/content';
 import { Image } from 'astro:assets';
 import logo from '@/assets/brand/logo.png';
 import Icon from './Icon.astro';
 
+const nav = await getNav();
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isHome = path === '/';
 const bookHref = isHome ? '#book' : '/contact#book';
@@ -36,7 +37,9 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
         type="button"
         class="menu-btn lg:hidden"
         popovertarget="site-menu"
+        aria-controls="site-menu"
         aria-label="Open menu"
+        data-menu-open
       >
         <Icon name="menu" size={22} />
       </button>
@@ -44,7 +47,7 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
   </div>
 </header>
 
-<div id="site-menu" popover class="menu-sheet on-surface" aria-label="Menu">
+<div id="site-menu" popover class="menu-sheet on-surface" role="dialog" aria-label="Menu">
   <div class="container-x flex h-[var(--header-h)] items-center justify-between">
     <Image src={logo} alt={site.brand} width={180} densities={[1, 2]} format="webp" quality={90} loading="lazy" class="logo__img" />
     <button type="button" class="menu-btn" popovertarget="site-menu" popovertargetaction="hide" aria-label="Close menu">
@@ -76,10 +79,15 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
   .site-header__bg {
     position: absolute;
     inset: 0;
+<<<<<<< HEAD
     background: rgb(255 255 255 / 0.9);
     box-shadow: 0 1px 0 var(--color-line), 0 8px 24px -16px rgb(15 27 45 / 0.25);
     backdrop-filter: blur(14px) saturate(1.1);
+=======
+    background: rgb(247 244 238 / 0.88);
+>>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
     -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    backdrop-filter: blur(14px) saturate(1.1);
     opacity: 0;
     transform-origin: top;
     transition: opacity var(--dur-med) var(--ease-out-expo), transform var(--dur-med) var(--ease-out-expo);
@@ -102,20 +110,30 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
     transition: transform var(--dur-med) var(--ease-out-expo);
   }
 
-  /* Compact after 80px of scroll. Transform/opacity only: no layout shift. */
+  /*
+   * Compact after 80px of scroll. Transform/opacity only: no layout shift.
+   * Longhands on purpose: the build folds animation-timeline into the
+   * `animation` shorthand, which browsers reject.
+   */
   @supports (animation-timeline: scroll()) {
     .site-header__bg {
-      animation: header-bg linear both;
+      animation-name: header-bg;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root);
       animation-range: 0 80px;
     }
     .site-header__bar {
-      animation: header-bar linear both;
+      animation-name: header-bar;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root);
       animation-range: 0 80px;
     }
     .site-header__line {
-      animation: header-line linear both;
+      animation-name: header-line;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root);
       animation-range: 0 80px;
     }
@@ -148,8 +166,15 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
   }
 
   .nav-link {
+<<<<<<< HEAD
     display: inline-block;
     padding: 0.55rem 1rem;
+=======
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.6rem 0.9rem;
+>>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
     font-size: var(--text-sm);
     font-weight: 600;
     text-decoration: none;
@@ -157,8 +182,14 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
     border-radius: var(--radius-full);
     transition: background-color var(--dur-fast), color var(--dur-fast);
   }
+<<<<<<< HEAD
   .nav-link:hover { background: var(--color-section); color: var(--color-primary-strong); }
   .nav-link[aria-current='page'] { color: var(--color-primary); background: var(--color-primary-soft); }
+=======
+  .nav-link:hover { background: rgb(15 61 62 / 0.06); color: var(--color-primary); }
+  .nav-link:active { background: rgb(15 61 62 / 0.1); }
+  .nav-link[aria-current='page'] { color: var(--color-primary); box-shadow: inset 0 -1px 0 var(--color-accent); border-radius: 0; }
+>>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 
   .menu-btn {
     display: inline-grid;
@@ -171,6 +202,8 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
     background: var(--color-surface);
     cursor: pointer;
   }
+  .menu-btn:hover { border-color: var(--color-line-strong); }
+  .menu-btn:active { background: var(--color-section); }
   @media (min-width: 64rem) {
     .menu-btn.lg\:hidden { display: none; }
   }
@@ -188,6 +221,7 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && (path
     background: var(--color-bg);
     color: var(--color-ink);
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .menu-list li { border-bottom: 1px solid var(--color-line); }
   .menu-list a {

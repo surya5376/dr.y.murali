@@ -6,7 +6,7 @@ import { site } from '@/data/site';
   title="Medical disclaimer"
   path="/disclaimer"
   updated="December 2026"
-  description="The information on urlungdoctor.in is for general education and does not replace a consultation. Read the medical disclaimer and what to do in an emergency."
+  description={`The information on ${new URL(site.url).host} is for general education and does not replace a consultation. Read the medical disclaimer and what to do in an emergency.`}
 >
   <h2>Educational information only</h2>
   <p>

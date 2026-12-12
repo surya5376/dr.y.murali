@@ -20,6 +20,7 @@ interface Props {
 const { chapter, eyebrow, title, lead, id, draft = false, tone = 'light', align = 'left' } = Astro.props;
 const dark = tone === 'dark';
 ---
+<<<<<<< HEAD
 <div class:list={['section-heading', align === 'center' && 'section-heading--center', align === 'center-mobile' && 'section-heading--center-mobile']}>
   <p class:list={['pill reveal', dark && 'pill--dark']}>
     {chapter && <span class="chapter-num"><span class="sr-only">Chapter </span>{chapter}</span>}
@@ -57,3 +58,15 @@ const dark = tone === 'dark';
   }
   .pill--dark .chapter-num { background: var(--color-white); color: var(--color-primary-strong); }
 </style>
+=======
+<div class="section-heading grid-12 items-end gap-y-6">
+  <div class="col-span-12 md:col-span-3 reveal">
+    <span class:list={['numeral block', tone === 'dark' ? 'text-accent/80' : 'text-accent-strong']} aria-hidden="true">{index}</span>
+  </div>
+  <div class="col-span-12 md:col-span-9 reveal" style="--i:1">
+    <p class:list={['eyebrow', tone === 'dark' ? 'text-on-primary-muted' : 'text-ink-muted']}>{eyebrow}{draft && <DraftNote />}</p>
+    <h2 id={id} class:list={['mt-3 text-4xl max-w-[20ch]', tone === 'dark' ? 'text-on-primary' : 'text-primary-strong']}>{title}</h2>
+    <slot />
+  </div>
+</div>
+>>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e

@@ -28,23 +28,19 @@ const related = d.relatedServices
 const others = all.filter((c) => c.published && c.entry.id !== entry.id);
 
 const schema = [
-  breadcrumbSchema([{ name: 'Conditions', path: '/#conditions' }, { name: d.name, path }]),
-  {
-    '@type': 'MedicalWebPage',
-    name: d.title,
-    url: new URL(path, site.url).href,
-    description: d.metaDescription,
-    inLanguage: 'en-IN',
-    about: { '@type': 'MedicalCondition', name: d.name },
-    audience: { '@type': 'PeopleAudience', audienceType: 'Patient' },
-    ...(d.reviewedBy ? { reviewedBy: { '@type': 'Physician', name: d.reviewedBy }, lastReviewed: d.reviewedOn?.toISOString().slice(0, 10) } : {}),
-    publisher: { '@id': `${site.url}/#clinic` },
-  },
-  clinicSchema(),
+  breadcrumbSchema([{ name: 'Conditions', path: '/conditions' }, { name: d.name, path }]),
+  await clinicSchema(),
 ];
+const pageSchema = {
+  '@type': 'MedicalWebPage',
+  name: d.title,
+  about: { '@type': 'MedicalCondition', name: d.name },
+  audience: { '@type': 'PeopleAudience', audienceType: 'Patient' },
+  ...(d.reviewedBy ? { reviewedBy: { '@type': 'Physician', name: d.reviewedBy }, lastReviewed: d.reviewedOn?.toISOString().slice(0, 10) } : {}),
+};
 ---
-<Base fullTitle={d.metaTitle} description={d.metaDescription} schema={schema}>
-  <PageHeader title={d.title} eyebrow="Conditions" intro={d.summary} crumbs={[{ name: 'Conditions', path: '/#conditions' }, { name: d.name, path }]} />
+<Base fullTitle={d.metaTitle} description={d.metaDescription} pageSchema={pageSchema} schema={schema}>
+  <PageHeader title={d.title} eyebrow="Conditions" intro={d.summary} crumbs={[{ name: 'Conditions', path: '/conditions' }, { name: d.name, path }]} />
 
   <div class="container-x grid-12 gap-y-14 py-16 md:py-24">
     <article class="col-span-12 lg:col-span-7">

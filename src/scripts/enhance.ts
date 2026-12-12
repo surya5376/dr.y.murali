@@ -50,6 +50,13 @@ if (!CSS.supports('animation-timeline: scroll()')) {
   update();
 }
 
+/* Mobile menu: the popover works without JS; this mirrors its state on the button */
+const menuButton = document.querySelector('[data-menu-open]');
+menuButton?.setAttribute('aria-expanded', 'false');
+document.getElementById('site-menu')?.addEventListener('toggle', (e) =>
+  menuButton?.setAttribute('aria-expanded', String((e as ToggleEvent).newState === 'open')),
+);
+
 /* Close the mobile menu when one of its links is followed */
 document.querySelectorAll<HTMLAnchorElement>('[popover] a').forEach((a) =>
   a.addEventListener('click', () => (a.closest('[popover]') as HTMLElement & { hidePopover?: () => void })?.hidePopover?.()),

@@ -1,13 +1,25 @@
 import { site } from '@/data/site';
+import { place } from '@/lib/contact';
 
-export const DEFAULT_TITLE = `Pulmonologist in Madeenaguda, Hyderabad | ${site.doctor.displayName} | ${site.brand}`;
+/** Longer titles are cut off in Google results. */
+export const MAX_TITLE = 60;
 
-export const DEFAULT_DESCRIPTION =
-  'Dr. Y. Murali, pulmonologist at Srikara Hospital, Madeenaguda, Hyderabad. Care for asthma, COPD, cough, sleep apnea and TB. Book a consultation online.';
+export const DEFAULT_TITLE = `Pulmonologist in ${place} | ${site.doctor.displayName}`;
 
-/** "Page | UrLungDoctor", keeping the brand suffix consistent. */
+/** "Page | UrLungDoctor". The brand is left off when it would push the title past MAX_TITLE. */
 export function pageTitle(title?: string): string {
-  return title ? `${title} | ${site.brand}` : DEFAULT_TITLE;
+  if (!title) return DEFAULT_TITLE;
+  const branded = `${title} | ${site.brand}`;
+  return branded.length <= MAX_TITLE ? branded : title;
+}
+
+const seenTitles = new Map<string, string>();
+/** Prints a build warning for a title that is too long or already used on another page. */
+export function checkTitle(title: string, path: string): void {
+  if (title.length > MAX_TITLE) console.warn(`[seo] Title over ${MAX_TITLE} characters (${title.length}) on ${path}: ${title}`);
+  const other = seenTitles.get(title);
+  if (other && other !== path) console.warn(`[seo] Duplicate title on ${other} and ${path}: ${title}`);
+  seenTitles.set(title, path);
 }
 
 /** Path used for the generated OpenGraph image of a route. */

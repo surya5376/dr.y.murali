@@ -6,7 +6,8 @@
 import Legal from '@/layouts/Legal.astro';
 import Pending from '@/components/Pending.astro';
 import { site } from '@/data/site';
-import { emailHref, addressLines } from '@/lib/contact';
+import { showRow } from '@/lib/pending';
+import { emailHref, addressLines, place } from '@/lib/contact';
 
 const { clinic, analytics } = site;
 const usesAnalytics = Boolean(analytics.plausibleDomain || analytics.ga4Id);
@@ -15,11 +16,11 @@ const usesAnalytics = Boolean(analytics.plausibleDomain || analytics.ga4Id);
   title="Privacy notice"
   path="/privacy"
   updated="December 2026"
-  description="How UrLungDoctor collects, uses and protects the personal information you share through this website, including appointment requests, and how to contact us."
+  description={`How ${site.brand} collects, uses and protects the personal information you share through this website, including appointment requests, and how to contact us.`}
 >
   <p>
-    This notice explains how {site.brand} (the practice of {site.doctor.displayName}, {clinic.hospital}, {clinic.address.locality}, Hyderabad)
-    handles personal information shared through urlungdoctor.in. We collect as little as possible and use it only to respond to you.
+    This notice explains how {site.brand} (the practice of {site.doctor.displayName}, {clinic.hospital}, {place})
+    handles personal information shared through {new URL(site.url).host}. We collect as little as possible and use it only to respond to you.
   </p>
 
   <h2>What we collect</h2>
@@ -64,7 +65,7 @@ const usesAnalytics = Boolean(analytics.plausibleDomain || analytics.ga4Id);
 
   <h2>Contact</h2>
   <p>
-    Email: <Pending value={clinic.email}><a href={emailHref}>{clinic.email}</a></Pending><br />
+    {showRow(clinic.email) && <Fragment>Email: <Pending value={clinic.email}><a href={emailHref}>{clinic.email}</a></Pending><br /></Fragment>}
     Address: {addressLines().join(', ')}
   </p>
 </Legal>

@@ -8,30 +8,12 @@ import { join } from 'node:path';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { site } from '@/data/site';
-import { getConditions, getPublishedPosts } from '@/lib/content';
+import { getOgCards } from '@/lib/content';
 
 type Card = { title: string; eyebrow: string };
 
-export const getStaticPaths = (async () => {
-  const pages: Record<string, Card> = {
-    home: { title: site.hero.headline.join(' '), eyebrow: 'Pulmonologist · Madeenaguda, Hyderabad' },
-    about: { title: `${site.doctor.displayName}, ${site.doctor.role}`, eyebrow: 'About the doctor' },
-    services: { title: 'Consultations and lung tests', eyebrow: 'Services' },
-    contact: { title: `${site.clinic.hospital}, ${site.clinic.address.locality}`, eyebrow: 'Contact and directions' },
-    blog: { title: 'Plain-language guides to lung health', eyebrow: 'Patient education' },
-    privacy: { title: 'Privacy notice', eyebrow: site.brand },
-    disclaimer: { title: 'Medical disclaimer', eyebrow: site.brand },
-    thanks: { title: 'Request received', eyebrow: site.brand },
-    '404': { title: 'Page not found', eyebrow: site.brand },
-  };
-  for (const { entry, published } of await getConditions()) {
-    if (published) pages[`conditions--${entry.id}`] = { title: entry.data.title, eyebrow: 'Conditions we treat' };
-  }
-  for (const post of await getPublishedPosts()) {
-    pages[`blog--${post.id}`] = { title: post.data.title, eyebrow: 'Patient education' };
-  }
-  return Object.entries(pages).map(([route, card]) => ({ params: { route }, props: card }));
-}) satisfies GetStaticPaths;
+export const getStaticPaths = (async () =>
+  Object.entries(await getOgCards()).map(([route, card]) => ({ params: { route }, props: card }))) satisfies GetStaticPaths;
 
 const fontDir = join(process.cwd(), 'node_modules/@fontsource');
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 500 | 600; style: 'normal' }[]> | undefined;
@@ -76,7 +58,7 @@ export const GET: APIRoute = async ({ props }) => {
         ]),
         h('div', { display: 'flex', alignItems: 'center', gap: 20, paddingTop: 24, borderTop: '1px solid rgba(22,32,31,0.18)', fontSize: 24, color: '#48524F' }, [
           h('div', { width: 10, height: 10, borderRadius: 10, background: '#C9A97A' }),
-          h('div', {}, `${site.doctor.displayName} · ${site.clinic.hospital}, ${site.clinic.address.locality} · urlungdoctor.in`),
+          h('div', {}, `${site.doctor.displayName} · ${site.clinic.hospital}, ${site.clinic.address.locality} · ${new URL(site.url).host}`),
         ]),
       ]),
     ]) as never,
@@ -84,5 +66,5 @@ export const GET: APIRoute = async ({ props }) => {
   );
 
   const png = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
-  return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable' } });
+  return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } });
 };

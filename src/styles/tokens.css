@@ -16,6 +16,7 @@
   --color-ink: #0f1b2d; /* body text */
 
   /* Derived */
+<<<<<<< HEAD
   --color-ink-muted: #4b5a6b; /* 7.0:1 on bg, 6.5:1 on section */
   --color-primary-strong: #0a2540; /* navy, headings */
   --color-primary-soft: #e6f0fb; /* icon tiles, chips */
@@ -27,7 +28,20 @@
   --color-line-strong: rgb(15 27 45 / 0.2);
   --color-line-on-primary: rgb(255 255 255 / 0.18);
   --color-focus: #0b5cad;
+=======
+  --color-accent-strong: #7a5f35; /* accent for numerals and text: 5.4:1 on bg, 4.7:1 on section */
+  --color-ink-muted: #48524f; /* 7.4:1 on bg, 6.0:1 on section */
+  --color-primary-strong: #0a2c2d;
+  --color-on-primary: #f7f4ee;
+  --color-on-primary-muted: #c4d3cc; /* 8.2:1 on primary */
+  --color-surface: #fbfaf6; /* cards on ivory */
+  --color-line: rgb(22 32 31 / 0.14); /* hairlines */
+  --color-line-strong: rgb(22 32 31 / 0.28);
+  --color-line-on-primary: rgb(247 244 238 / 0.2);
+  --color-focus: #0f3d3e;
+>>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
   --color-error: #9b2c1f; /* 6.6:1 on bg */
+  --color-error-on-primary: #ffd2c7; /* 8.7:1 on primary */
   --color-success: #1d5b3a;
   --color-pending: #8a4b00; /* dev-only "content pending" chips */
 
@@ -50,9 +64,15 @@
   --color-youtube: #e62117;
   --color-map-bg: #e8edf3;
 
+<<<<<<< HEAD
   /* Typography: Inter throughout; display = bold, tight-tracked headings */
   --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+=======
+  /* Typography: two families, two weights each (see global.css @font-face) */
+  --font-serif: "Fraunces", "Fraunces Fallback", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+>>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 
   /* Fluid type scale (375px → 1200px) */
   --text-xs: 0.8125rem;
@@ -102,7 +122,8 @@
   /* 72px at 375px viewport → 120px at 1200px */
   --space-section: clamp(4.5rem, 3.136rem + 5.818vw, 7.5rem);
   --header-h: 88px;
-  --mobile-bar-h: 64px;
+  --mobile-bar-h: 65px; /* 48px buttons + padding + border */
+  --side-btn: 44px; /* quick-contact strip */
 
   --dur-reveal: 700ms;
   --dur-fast: 180ms;
@@ -125,6 +146,11 @@
     --dur-reveal: 500ms;
     --stagger: 60ms;
   }
+}
+
+/* Where the page margin is narrower than the quick-contact strip, make room for it. */
+@media (min-width: 48rem) and (max-width: 84.99rem) {
+  :root { --gutter: calc(var(--side-btn) + 0.75rem); }
 }
 
 /*

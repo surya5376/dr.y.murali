@@ -7,9 +7,11 @@ import AboutShort from '@/components/AboutShort.astro';
 import ConditionsGrid from '@/components/ConditionsGrid.astro';
 import VisitSteps from '@/components/VisitSteps.astro';
 import Pillars from '@/components/Pillars.astro';
+import Gallery from '@/components/Gallery.astro';
 import Faq from '@/components/Faq.astro';
 import BookingBand from '@/components/BookingBand.astro';
 import Location from '@/components/Location.astro';
+<<<<<<< HEAD
 import StoryRail from '@/components/StoryRail.astro';
 import { DEFAULT_TITLE } from '@/lib/seo';
 import { homeSchema } from '@/lib/schema';
@@ -32,4 +34,26 @@ const n = (key: string) => String(order.indexOf(key) + 1).padStart(2, '0');
   <Faq chapter={n('faq')} />
   <BookingBand chapter={n('book')} />
   <Location chapter={n('location')} />
+=======
+import { galleryPhotos } from '@/lib/content';
+import { DEFAULT_TITLE } from '@/lib/seo';
+import { clinicRef, homeSchema } from '@/lib/schema';
+
+const showGallery = galleryPhotos().length > 0;
+// Section numerals follow the sections actually shown.
+const order = ['about', 'conditions', 'visit', 'why', showGallery && 'gallery', 'faq', 'book', 'location'].filter(Boolean);
+const n = (key: string) => String(order.indexOf(key) + 1).padStart(2, '0');
+---
+<Base fullTitle={DEFAULT_TITLE} pageSchema={{ about: clinicRef }} schema={await homeSchema()}>
+  <Hero />
+  <TrustStrip />
+  <AboutShort index={n('about')} />
+  <ConditionsGrid index={n('conditions')} />
+  <VisitSteps index={n('visit')} />
+  <Pillars index={n('why')} />
+  {showGallery && <Gallery index={n('gallery')} />}
+  <Faq index={n('faq')} />
+  <BookingBand index={n('book')} />
+  <Location index={n('location')} />
+>>>>>>> 3aafbe5e0b7a03325f73b5c637d6d03c8ebd0d8e
 </Base>

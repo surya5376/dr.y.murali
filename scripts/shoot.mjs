@@ -1,7 +1,7 @@
 /** Dev utility: full-page screenshots at real device widths.
- *  node scripts/shoot.mjs <url> <outDir> [widths=375,768,1440] */
+ *  node scripts/shoot.mjs <url> <outDir> [widths=320,375,768,1024,1280,1440,1920] */
 import puppeteer from 'puppeteer-core';
-const [url = 'http://127.0.0.1:4321/', out = '.', widthsArg = '375,768,1440'] = process.argv.slice(2);
+const [url = 'http://127.0.0.1:4321/', out = '.', widthsArg = '320,375,768,1024,1280,1440,1920'] = process.argv.slice(2);
 const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 const page = await browser.newPage();
 await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);

@@ -5,6 +5,7 @@
  *   • unconfirmed diagnostics
  *   • draft medical content in src/content
  *   • pending photos
+ *   • launch gaps: expired announcement, empty blog, missing email / coordinates / Google Business Profile
  * Usage: npm run todos
  */
 import { readFileSync, readdirSync } from 'node:fs';
@@ -45,6 +46,21 @@ for (const dir of ['conditions', 'blog']) {
   }
 }
 
+const source = site.join('\n');
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+const until = source.match(/announcementUntil: '([^']+)'/)?.[1];
+const hasAnnouncement = /^\s*announcement: '/m.test(source);
+const launch = [];
+if (hasAnnouncement && until && until < today) launch.push(`Announcement expired on ${until}: update site.announcement`);
+if (hasAnnouncement && !until) launch.push('Announcement has no end date: set site.announcementUntil');
+if (!readdirSync('src/content/blog').some((f) => /^status: approved/m.test(readFileSync(`src/content/blog/${f}`, 'utf8')))) {
+  launch.push('Blog is empty in production: hidden from menus and search until an article is approved');
+}
+if (/email: 'TODO_/.test(source)) launch.push('Clinic email is missing');
+if (/lat: null|lng: null/.test(source)) launch.push('Map coordinates are missing (site.clinic.geo)');
+if (/googleBusinessProfile: 'TODO_/.test(source)) launch.push('Google Business Profile URL is missing');
+
+out('Launch gaps', launch);
 out('TODO placeholders in site.ts', todos);
 out('Empty fields (hidden until provided)', empties);
 out('Draft copy needing approval', drafts);

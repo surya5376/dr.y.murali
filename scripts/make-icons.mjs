@@ -1,7 +1,7 @@
 /**
  * Builds favicons and touch icons from the brand icon (src/assets/brand/icon.png):
  *   public/favicon.ico (16 + 32), public/favicon-32.png, public/apple-touch-icon.png (180, on ivory),
- *   public/icon-512.png, public/logo.png (for structured data)
+ *   public/icon-192.png, public/icon-512.png (web app manifest), public/logo.png (for structured data)
  * Usage: npm run icons
  */
 import sharp from 'sharp';
@@ -11,6 +11,8 @@ const ICON = 'src/assets/brand/icon.png';
 const LOGO = 'src/assets/brand/logo.png';
 const IVORY = { r: 247, g: 244, b: 238, alpha: 1 };
 const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
+/** Palette PNG: about a quarter of the size with no visible difference. */
+const SMALL = { palette: true, quality: 95, effort: 10 };
 
 /** Square icon of `size`, artwork padded by `pad` (fraction) on `background`. */
 const square = (size, pad, background) => {
@@ -26,8 +28,9 @@ const png16 = await square(16, 0, CLEAR).toBuffer();
 const png32 = await square(32, 0, CLEAR).toBuffer();
 writeFileSync('public/favicon-32.png', png32);
 await square(180, 0.12, IVORY).toFile('public/apple-touch-icon.png');
-await square(512, 0.1, CLEAR).toFile('public/icon-512.png');
-await sharp(LOGO).resize({ width: 600 }).png().toFile('public/logo.png');
+await square(192, 0.1, CLEAR).png(SMALL).toFile('public/icon-192.png');
+await square(512, 0.1, CLEAR).png(SMALL).toFile('public/icon-512.png');
+await sharp(LOGO).resize({ width: 600 }).png(SMALL).toFile('public/logo.png');
 
 // ICO container holding 16×16 and 32×32 PNGs
 const images = [png16, png32];
